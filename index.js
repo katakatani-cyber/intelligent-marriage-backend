@@ -9,6 +9,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// ==========================================
+// 1. THE PUBLIC HOMEPAGE
+// ==========================================
 app.get('/', (req, res) => {
     res.send(`
     <!DOCTYPE html>
@@ -135,6 +138,9 @@ app.get('/', (req, res) => {
     `);
 });
 
+// ==========================================
+// 2. THE NEW ADVANCED ADMIN PANEL
+// ==========================================
 app.get('/admin', (req, res) => {
     res.send(`
     <!DOCTYPE html>
@@ -145,25 +151,25 @@ app.get('/admin', (req, res) => {
         <title>Admin - Intelligent Marriage</title>
         <style>
             body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a252f; color: #ecf0f1; padding: 20px; margin: 0; }
-            .container { max-width: 1200px; margin: 0 auto; background: #2c3e50; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+            .container { max-width: 1400px; margin: 0 auto; background: #2c3e50; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
             h1 { text-align: center; color: #1abc9c; margin-bottom: 30px; }
             
             .form-section { background: #34495e; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
-            .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
-            .form-group { flex: 1; display: flex; flex-direction: column; }
+            .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+            .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
             label { font-weight: bold; margin-bottom: 5px; font-size: 14px; }
             input, textarea { padding: 10px; border-radius: 4px; border: none; font-size: 14px; }
             button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.2s; }
             button:hover { background: #2980b9; }
             
             .table-section { background: #ecf0f1; color: #333; padding: 20px; border-radius: 8px; overflow-x: auto; }
-            table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+            table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; white-space: nowrap; }
             th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
             th { background: #ffc000; font-weight: bold; }
             .category-header { background: #ffc000; font-weight: bold; font-size: 16px; text-align: center; }
 
             .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; background: #2c3e50; padding: 10px; border-radius: 4px; }
-            .nav-tab { background: #bdc3c7; color: #333; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; width: auto; }
+            .nav-tab { background: #bdc3c7; color: #333; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; width: auto; font-size: 12px;}
             .nav-tab.active { background: #1abc9c; color: white; }
 
             .hidden { display: none; }
@@ -187,9 +193,7 @@ app.get('/admin', (req, res) => {
             </div>
 
             <div id="admin-dashboard" class="hidden">
-                
-                <div class="nav-tabs" id="nav-tabs">
-                </div>
+                <div class="nav-tabs" id="nav-tabs"></div>
 
                 <div class="form-section">
                     <h2 style="color: #ffc000; margin-top:0;">Add New Question</h2>
@@ -199,8 +203,8 @@ app.get('/admin', (req, res) => {
                             <input type="number" id="cat-id" placeholder="e.g. 1">
                         </div>
                         <div class="form-group">
-                            <label>Category Name (e.g. Features of appearance):</label>
-                            <input type="text" id="cat-name" placeholder="Enter category name">
+                            <label>Category Name:</label>
+                            <input type="text" id="cat-name" placeholder="e.g. Features of appearance">
                         </div>
                     </div>
                     <div class="form-row">
@@ -231,13 +235,12 @@ app.get('/admin', (req, res) => {
                                 <th>Q-N.</th>
                                 <th>Subject</th>
                                 <th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th>
+                                <th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th>
                             </tr>
                         </thead>
-                        <tbody id="table-body">
-                        </tbody>
+                        <tbody id="table-body"></tbody>
                     </table>
                 </div>
-
             </div>
         </div>
 
@@ -267,15 +270,15 @@ app.get('/admin', (req, res) => {
                 const nav = document.getElementById('nav-tabs');
                 let html = '';
                 for(let i = 1; i <= 20; i++) {
-                    html += '<button class="nav-tab ' + (i === 1 ? 'active' : '') + '" onclick="switchCategory(' + i + ')">Cat ' + i + '</button>';
+                    html += '<button class="nav-tab ' + (i === 1 ? 'active' : '') + '" onclick="switchCategory(' + i + ', this)">Cat ' + i + '</button>';
                 }
                 nav.innerHTML = html;
             }
 
-            async function switchCategory(catId) {
+            function switchCategory(catId, btn) {
                 currentCategory = catId;
-                document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
-                event.target.classList.add('active');
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
                 document.getElementById('cat-id').value = catId;
                 loadQuestions();
             }
@@ -318,12 +321,13 @@ app.get('/admin', (req, res) => {
                 const tbody = document.getElementById('table-body');
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="category-header">Category ${currentCategory}: Your Category Name Here</td>
+                        <td colspan="11" class="category-header">Category ${currentCategory}: Features of appearance - Questions from 21 to 30</td>
                     </tr>
                     <tr>
                         <td>21</td>
                         <td>Skin color</td>
-                        <td>Black</td><td>Brunette</td><td>Yellow</td><td>White</td><td>...</td>
+                        <td>Black</td><td>Brunette</td><td>Yellow</td><td>White</td>
+                        <td>...</td><td>...</td><td>...</td><td>...</td><td>...</td>
                     </tr>
                 `;
             }
@@ -333,6 +337,9 @@ app.get('/admin', (req, res) => {
     `);
 });
 
+// ==========================================
+// 3. BACKEND ROUTES
+// ==========================================
 app.post('/api/register', (req, res) => res.status(503).json({ error: "Under Construction" }));
 app.post('/api/login', (req, res) => res.status(503).json({ error: "Under Construction" }));
 app.get('/api/tiers', (req, res) => res.status(503).json({ error: "Under Construction" }));
