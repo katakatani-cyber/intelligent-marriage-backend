@@ -100,7 +100,7 @@ app.get('/', (req, res) => {
                 <div class="heart heart-ltr-1">❤</div><div class="heart heart-ltr-2">❤</div><div class="heart heart-ltr-3">❤</div>
                 <div class="heart heart-rtl-1">❤</div><div class="heart heart-rtl-2">❤</div><div class="heart heart-rtl-3">❤</div>
                 <div class="brain brain-right">🧠</div>
-                <div class="banner-text">Common Minds. Connected Hearts.</div>
+                <div class="banner-text">Common Minds, Connected Hearts.</div>
             </div>
 
             <div class="grid">
@@ -248,7 +248,6 @@ app.get('/admin', (req, res) => {
 
         <script>
             let currentCategory = 1;
-            let currentCategoryName = "Features of appearance";
 
             async function loginAdmin() {
                 const password = document.getElementById('admin-password').value;
