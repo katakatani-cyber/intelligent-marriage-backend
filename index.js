@@ -64,7 +64,7 @@ app.get('/admin', (req, res) => {
                         <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
                     </div>
                     <div class="form-row">
-                        <div class="form-group"><label>Answer Options (comma separated):</label><textarea id="a-options"></textarea></div>
+                        <div class="form-group"><label>Answer Options:</label><textarea id="a-options"></textarea></div>
                     </div>
                     <button onclick="saveQuestion()">Save to Database</button>
                     <div id="save-msg" class="success"></div>
@@ -124,12 +124,11 @@ app.get('/admin', (req, res) => {
                     body: JSON.stringify({ category_id: cat_id, category_name: cat_name, question_num: q_num, subject: q_subject, answers: a_options })
                 });
                 
-                const result = await response.json();
                 if(response.ok) {
                     document.getElementById('save-msg').innerText = "✅ Saved!";
                     loadQuestions();
                 } else {
-                    alert("Database Error: " + (result.error || "Unknown"));
+                    alert("Error saving data.");
                 }
             }
 
@@ -139,8 +138,7 @@ app.get('/admin', (req, res) => {
                 try {
                     const response = await fetch('/api/admin/questions/' + currentCategory);
                     const data = await response.json();
-                    
-                    if(!response.ok) throw new Error(data.error || "Failed to load");
+                    if(!response.ok) throw new Error();
                     if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">No questions yet.</td></tr>'; return; }
 
                     let html = '';
@@ -152,8 +150,7 @@ app.get('/admin', (req, res) => {
                     });
                     tbody.innerHTML = html;
                 } catch (err) {
-                    // THIS WILL SHOW THE EXACT ERROR ON THE SCREEN
-                    tbody.innerHTML = '<tr><td colspan="11" class="error">' + err.message + '</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="11" class="error">Failed to load</td></tr>';
                 }
             }
         </script>
@@ -177,8 +174,7 @@ app.post('/api/admin/category', async (req, res) => {
         res.status(201).json({ message: "Saved" });
     } catch (err) {
         console.error(err);
-        // This sends the exact database error back to the screen
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: "Failed to save" });
     }
 });
 
@@ -188,7 +184,7 @@ app.get('/api/admin/questions/:category_id', async (req, res) => {
         res.json(result.rows);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: "Failed to load" });
     }
 });
 
