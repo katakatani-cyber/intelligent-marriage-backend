@@ -38,6 +38,8 @@ app.get('/admin', (req, res) => {
             .hidden { display: none; }
             .error { color: #e74c3c; font-weight: bold; text-align: center; }
             .success { color: #2ecc71; font-weight: bold; text-align: center; }
+            .btn-delete { background: #e74c3c; padding: 5px 10px; width: auto; font-size: 12px; }
+            .btn-edit { background: #f39c12; padding: 5px 10px; width: auto; font-size: 12px; }
         </style>
     </head>
     <body>
@@ -53,8 +55,12 @@ app.get('/admin', (req, res) => {
 
             <div id="admin-dashboard" class="hidden">
                 <div class="nav-tabs" id="nav-tabs"></div>
+                
                 <div class="form-section">
-                    <h2>Add New Question</h2>
+                    <h2 id="form-title">Add New Question</h2>
+                    <!-- Hidden input to track if we are editing an existing row -->
+                    <input type="hidden" id="edit-id" value=""> 
+                    
                     <div class="form-row">
                         <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id"></div>
                         <div class="form-group"><label>Category Name:</label><input type="text" id="cat-name"></div>
@@ -66,14 +72,19 @@ app.get('/admin', (req, res) => {
                     <div class="form-row">
                         <div class="form-group"><label>Answer Options:</label><textarea id="a-options"></textarea></div>
                     </div>
-                    <button onclick="saveQuestion()">Save to Database</button>
+                    <button onclick="saveQuestion()" id="save-btn">Save to Database</button>
                     <div id="save-msg" class="success"></div>
                 </div>
 
                 <div class="table-section">
                     <h2 id="table-title">Category</h2>
                     <table>
-                        <thead><tr><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>Actions</th>
+                                <th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th>
+                            </tr>
+                        </thead>
                         <tbody id="table-body"></tbody>
                     </table>
                 </div>
@@ -107,10 +118,14 @@ app.get('/admin', (req, res) => {
                 btn.classList.add('active');
                 document.getElementById('cat-id').value = catId;
                 document.getElementById('table-title').innerText = "Category " + catId;
+                document.getElementById('form-title').innerText = "Add New Question";
+                document.getElementById('edit-id').value = ""; // Clear edit mode
+                document.getElementById('save-btn').innerText = "Save to Database";
                 loadQuestions();
             }
 
             async function saveQuestion() {
+                const edit_id = document.getElementById('edit-id').value;
                 const cat_id = document.getElementById('cat-id').value;
                 const cat_name = document.getElementById('cat-name').value;
                 const q_num = document.getElementById('q-num').value;
@@ -119,38 +134,79 @@ app.get('/admin', (req, res) => {
                 
                 if(!cat_id || !q_subject || !a_options) { alert("Fill all fields."); return; }
 
-                const response = await fetch('/api/admin/category', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                let url = '/api/admin/category';
+                let method = 'POST';
+
+                // If edit_id has a value, we are updating an existing row
+                if(edit_id) {
+                    url = '/api/admin/category/' + edit_id;
+                    method = 'PUT';
+                }
+
+                const response = await fetch(url, {
+                    method: method, headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ category_id: cat_id, category_name: cat_name, question_num: q_num, subject: q_subject, answers: a_options })
                 });
                 
                 if(response.ok) {
                     document.getElementById('save-msg').innerText = "✅ Saved!";
+                    
+                    // Clear form and reset edit mode
+                    document.getElementById('q-subject').value = '';
+                    document.getElementById('a-options').value = '';
+                    document.getElementById('edit-id').value = "";
+                    document.getElementById('form-title').innerText = "Add New Question";
+                    document.getElementById('save-btn').innerText = "Save to Database";
+                    
                     loadQuestions();
                 } else {
                     alert("Error saving data.");
                 }
             }
 
+            async function deleteQuestion(id) {
+                if(confirm("Are you sure you want to delete this row?")) {
+                    const response = await fetch('/api/admin/category/' + id, { method: 'DELETE' });
+                    if(response.ok) loadQuestions();
+                    else alert("Error deleting.");
+                }
+            }
+
+            function editQuestion(id, subject, answers, q_num) {
+                document.getElementById('edit-id').value = id;
+                document.getElementById('q-subject').value = subject;
+                document.getElementById('a-options').value = answers;
+                document.getElementById('q-num').value = q_num;
+                document.getElementById('form-title').innerText = "Edit Question";
+                document.getElementById('save-btn').innerText = "Update Database";
+                window.scrollTo(0, 0); // Scroll to top so you can edit
+            }
+
             async function loadQuestions() {
                 const tbody = document.getElementById('table-body');
-                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">Loading...</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Loading...</td></tr>';
                 try {
                     const response = await fetch('/api/admin/questions/' + currentCategory);
                     const data = await response.json();
                     if(!response.ok) throw new Error();
-                    if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">No questions yet.</td></tr>'; return; }
+                    if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">No questions yet.</td></tr>'; return; }
 
                     let html = '';
                     data.forEach(row => {
                         const answersArray = row.answers ? row.answers.split(',').map(a => a.trim()) : [];
-                        html += '<tr><td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
+                        
+                        html += '<tr>';
+                        // Add Edit and Delete buttons
+                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ', \\'' + row.subject + '\\', \\'' + row.answers + '\\', ' + row.question_num + ')">✏️ Edit</button> ';
+                        html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
+                        html += '<td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
+                        
                         for(let i=0; i<9; i++) { html += '<td>' + (answersArray[i] ? answersArray[i] : '') + '</td>'; }
                         html += '</tr>';
                     });
                     tbody.innerHTML = html;
                 } catch (err) {
-                    tbody.innerHTML = '<tr><td colspan="11" class="error">Failed to load</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="12" class="error">Failed to load</td></tr>';
                 }
             }
         </script>
@@ -172,20 +228,36 @@ app.post('/api/admin/category', async (req, res) => {
             [category_id, category_name, question_num, subject, answers]
         );
         res.status(201).json({ message: "Saved" });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Failed to save" });
-    }
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+// NEW ROUTE: Update an existing row
+app.put('/api/admin/category/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { category_id, category_name, question_num, subject, answers } = req.body;
+        await pool.query(
+            'UPDATE features SET category_id=$1, category_name=$2, question_num=$3, subject=$4, answers=$5 WHERE id=$6',
+            [category_id, category_name, question_num, subject, answers, id]
+        );
+        res.status(200).json({ message: "Updated" });
+    } catch (err) { res.status(500).json({ error: "Failed to update" }); }
+});
+
+// NEW ROUTE: Delete a row
+app.delete('/api/admin/category/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        await pool.query('DELETE FROM features WHERE id=$1', [id]);
+        res.status(200).json({ message: "Deleted" });
+    } catch (err) { res.status(500).json({ error: "Failed to delete" }); }
 });
 
 app.get('/api/admin/questions/:category_id', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY id ASC', [req.params.category_id]);
         res.json(result.rows);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Failed to load" });
-    }
+    } catch (err) { res.status(500).json({ error: "Failed to load" }); }
 });
 
 const PORT = process.env.PORT || 3000;
