@@ -32,9 +32,16 @@ app.get('/admin', (req, res) => {
             table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; white-space: nowrap; }
             th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
             th { background: #ffc000; }
+            
+            /* Top Navigation Tabs */
+            .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+            .main-nav-btn { background: #2c3e50; color: white; padding: 10px 20px; cursor: pointer; border: none; font-weight: bold; width: auto; border-radius: 4px 4px 0 0;}
+            .main-nav-btn.active { background: #3498db; }
+
             .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
             .nav-tab { background: #bdc3c7; color: #333; padding: 8px 12px; cursor: pointer; border: none; font-weight: bold; width: auto;}
             .nav-tab.active { background: #1abc9c; color: white; }
+            
             .hidden { display: none; }
             .error { color: #e74c3c; font-weight: bold; text-align: center; }
             .success { color: #2ecc71; font-weight: bold; text-align: center; }
@@ -45,6 +52,7 @@ app.get('/admin', (req, res) => {
     <body>
         <div class="container">
             <h1>👑 Admin Dashboard</h1>
+            
             <div id="login-screen" style="max-width: 400px; margin: 0 auto;">
                 <div class="form-section">
                     <input type="password" id="admin-password" placeholder="Enter Admin Password" style="width:100%; margin-bottom:10px; padding:10px;">
@@ -54,45 +62,65 @@ app.get('/admin', (req, res) => {
             </div>
 
             <div id="admin-dashboard" class="hidden">
-                <div class="nav-tabs" id="nav-tabs"></div>
                 
-                <div class="form-section">
-                    <h2 id="form-title">Add New Question</h2>
-                    <!-- Hidden input to track if we are editing an existing row -->
-                    <input type="hidden" id="edit-id" value=""> 
-                    
-                    <div class="form-row">
-                        <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id"></div>
-                        <div class="form-group"><label>Category Name:</label><input type="text" id="cat-name"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
-                        <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group"><label>Answer Options:</label><textarea id="a-options"></textarea></div>
-                    </div>
-                    <button onclick="saveQuestion()" id="save-btn">Save to Database</button>
-                    <div id="save-msg" class="success"></div>
+                <!-- Main Navigation -->
+                <div class="main-nav">
+                    <button class="main-nav-btn active" id="nav-categories-btn" onclick="showMainSection('categories')">📋 Manage Categories</button>
+                    <button class="main-nav-btn" id="nav-rules-btn" onclick="showMainSection('rules')">⚖️ Manage Platform Rules</button>
                 </div>
 
-                <div class="table-section">
-                    <h2 id="table-title">Category</h2>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Actions</th>
-                                <th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th>
-                            </tr>
-                        </thead>
-                        <tbody id="table-body"></tbody>
-                    </table>
+                <!-- CATEGORIES SECTION -->
+                <div id="section-categories">
+                    <div class="nav-tabs" id="nav-tabs"></div>
+                    
+                    <div class="form-section">
+                        <h2 id="form-title">Add New Question</h2>
+                        <input type="hidden" id="edit-id" value="">
+                        <div class="form-row">
+                            <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id"></div>
+                            <div class="form-group"><label>Category Name:</label><input type="text" id="cat-name"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
+                            <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Answer Options:</label><textarea id="a-options"></textarea></div>
+                        </div>
+                        <button onclick="saveQuestion()" id="save-btn">Save to Database</button>
+                        <div id="save-msg" class="success"></div>
+                    </div>
+
+                    <div class="table-section">
+                        <h2 id="table-title">Category</h2>
+                        <table>
+                            <thead>
+                                <tr><th>Actions</th><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr>
+                            </thead>
+                            <tbody id="table-body"></tbody>
+                        </table>
+                    </div>
                 </div>
+
+                <!-- RULES SECTION -->
+                <div id="section-rules" class="hidden">
+                    <div class="form-section">
+                        <h2>⚖️ Platform Rules & Regulations</h2>
+                        <p style="font-size: 14px; color: #bdc3c7;">This text will appear at the top of the feature-form for every user. They must agree to this to proceed.</p>
+                        <div class="form-group">
+                            <textarea id="rules-content" rows="15" style="width:100%; font-family: monospace;"></textarea>
+                        </div>
+                        <button onclick="saveRules()">Save Updated Rules</button>
+                        <div id="rules-msg" class="success"></div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
         <script>
             let currentCategory = 1;
+            
             async function loginAdmin() {
                 const password = document.getElementById('admin-password').value;
                 const response = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
@@ -102,9 +130,48 @@ app.get('/admin', (req, res) => {
                     document.getElementById('admin-dashboard').classList.remove('hidden');
                     generateNavTabs();
                     loadQuestions();
+                    loadRules(); // Load rules on login
                 } else { document.getElementById('login-msg').innerText = "Incorrect Password."; }
             }
 
+            function showMainSection(section) {
+                if(section === 'categories') {
+                    document.getElementById('section-categories').classList.remove('hidden');
+                    document.getElementById('section-rules').classList.add('hidden');
+                    document.getElementById('nav-categories-btn').classList.add('active');
+                    document.getElementById('nav-rules-btn').classList.remove('active');
+                } else {
+                    document.getElementById('section-categories').classList.add('hidden');
+                    document.getElementById('section-rules').classList.remove('hidden');
+                    document.getElementById('nav-categories-btn').classList.remove('active');
+                    document.getElementById('nav-rules-btn').classList.add('active');
+                }
+            }
+
+            // --- RULES LOGIC ---
+            async function loadRules() {
+                try {
+                    const res = await fetch('/api/admin/rules');
+                    const data = await res.json();
+                    if(data.content) document.getElementById('rules-content').value = data.content;
+                } catch (e) { console.log("Error loading rules"); }
+            }
+
+            async function saveRules() {
+                const content = document.getElementById('rules-content').value;
+                const response = await fetch('/api/admin/rules', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content })
+                });
+                if(response.ok) {
+                    document.getElementById('rules-msg').innerText = "✅ Rules Updated successfully!";
+                    setTimeout(() => document.getElementById('rules-msg').innerText = "", 3000);
+                } else {
+                    alert("Error saving rules.");
+                }
+            }
+
+            // --- CATEGORIES LOGIC ---
             function generateNavTabs() {
                 const nav = document.getElementById('nav-tabs');
                 let html = '';
@@ -119,7 +186,7 @@ app.get('/admin', (req, res) => {
                 document.getElementById('cat-id').value = catId;
                 document.getElementById('table-title').innerText = "Category " + catId;
                 document.getElementById('form-title').innerText = "Add New Question";
-                document.getElementById('edit-id').value = ""; // Clear edit mode
+                document.getElementById('edit-id').value = ""; 
                 document.getElementById('save-btn').innerText = "Save to Database";
                 loadQuestions();
             }
@@ -137,11 +204,7 @@ app.get('/admin', (req, res) => {
                 let url = '/api/admin/category';
                 let method = 'POST';
 
-                // If edit_id has a value, we are updating an existing row
-                if(edit_id) {
-                    url = '/api/admin/category/' + edit_id;
-                    method = 'PUT';
-                }
+                if(edit_id) { url = '/api/admin/category/' + edit_id; method = 'PUT'; }
 
                 const response = await fetch(url, {
                     method: method, headers: { 'Content-Type': 'application/json' },
@@ -150,18 +213,13 @@ app.get('/admin', (req, res) => {
                 
                 if(response.ok) {
                     document.getElementById('save-msg').innerText = "✅ Saved!";
-                    
-                    // Clear form and reset edit mode
                     document.getElementById('q-subject').value = '';
                     document.getElementById('a-options').value = '';
                     document.getElementById('edit-id').value = "";
                     document.getElementById('form-title').innerText = "Add New Question";
                     document.getElementById('save-btn').innerText = "Save to Database";
-                    
                     loadQuestions();
-                } else {
-                    alert("Error saving data.");
-                }
+                } else { alert("Error saving data."); }
             }
 
             async function deleteQuestion(id) {
@@ -179,7 +237,7 @@ app.get('/admin', (req, res) => {
                 document.getElementById('q-num').value = q_num;
                 document.getElementById('form-title').innerText = "Edit Question";
                 document.getElementById('save-btn').innerText = "Update Database";
-                window.scrollTo(0, 0); // Scroll to top so you can edit
+                window.scrollTo(0, 0);
             }
 
             async function loadQuestions() {
@@ -194,20 +252,15 @@ app.get('/admin', (req, res) => {
                     let html = '';
                     data.forEach(row => {
                         const answersArray = row.answers ? row.answers.split(',').map(a => a.trim()) : [];
-                        
                         html += '<tr>';
-                        // Add Edit and Delete buttons
                         html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ', \\'' + row.subject + '\\', \\'' + row.answers + '\\', ' + row.question_num + ')">✏️ Edit</button> ';
                         html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
                         html += '<td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
-                        
                         for(let i=0; i<9; i++) { html += '<td>' + (answersArray[i] ? answersArray[i] : '') + '</td>'; }
                         html += '</tr>';
                     });
                     tbody.innerHTML = html;
-                } catch (err) {
-                    tbody.innerHTML = '<tr><td colspan="12" class="error">Failed to load</td></tr>';
-                }
+                } catch (err) { tbody.innerHTML = '<tr><td colspan="12" class="error">Failed to load</td></tr>'; }
             }
         </script>
     </body>
@@ -215,11 +268,35 @@ app.get('/admin', (req, res) => {
     `);
 });
 
+// --- API ROUTES ---
 app.post('/api/admin/login', (req, res) => {
     if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
     else res.status(401).json({ success: false });
 });
 
+// RULES API
+app.get('/api/admin/rules', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT content FROM platform_rules ORDER BY id ASC LIMIT 1');
+        res.json(result.rows[0] || { content: "" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/rules', async (req, res) => {
+    try {
+        const { content } = req.body;
+        // Check if rules exist, if so update, if not insert
+        const check = await pool.query('SELECT id FROM platform_rules LIMIT 1');
+        if(check.rows.length > 0) {
+            await pool.query('UPDATE platform_rules SET content = $1, last_updated = CURRENT_TIMESTAMP WHERE id = $2', [content, check.rows[0].id]);
+        } else {
+            await pool.query('INSERT INTO platform_rules (content) VALUES ($1)', [content]);
+        }
+        res.status(200).json({ message: "Rules saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+// CATEGORIES API
 app.post('/api/admin/category', async (req, res) => {
     try {
         const { category_id, category_name, question_num, subject, answers } = req.body;
@@ -231,7 +308,6 @@ app.post('/api/admin/category', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
 
-// NEW ROUTE: Update an existing row
 app.put('/api/admin/category/:id', async (req, res) => {
     try {
         const { id } = req.params;
@@ -244,7 +320,6 @@ app.put('/api/admin/category/:id', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed to update" }); }
 });
 
-// NEW ROUTE: Delete a row
 app.delete('/api/admin/category/:id', async (req, res) => {
     try {
         const { id } = req.params;
