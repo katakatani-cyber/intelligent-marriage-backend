@@ -26,14 +26,13 @@ app.get('/admin', (req, res) => {
             .form-section { background: #34495e; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
             .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
             .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
-            input, textarea { padding: 10px; border-radius: 4px; border: none; }
+            input, textarea, select { padding: 10px; border-radius: 4px; border: none; font-size: 14px; }
             button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
             .table-section { background: #ecf0f1; color: #333; padding: 20px; border-radius: 8px; overflow-x: auto; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; white-space: nowrap; }
             th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
             th { background: #ffc000; }
             
-            /* Top Navigation Tabs */
             .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
             .main-nav-btn { background: #2c3e50; color: white; padding: 10px 20px; cursor: pointer; border: none; font-weight: bold; width: auto; border-radius: 4px 4px 0 0;}
             .main-nav-btn.active { background: #3498db; }
@@ -47,6 +46,9 @@ app.get('/admin', (req, res) => {
             .success { color: #2ecc71; font-weight: bold; text-align: center; }
             .btn-delete { background: #e74c3c; padding: 5px 10px; width: auto; font-size: 12px; }
             .btn-edit { background: #f39c12; padding: 5px 10px; width: auto; font-size: 12px; }
+            .badge-m { background: #3498db; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+            .badge-w { background: #e91e63; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+            .badge-both { background: #9b59b6; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
         </style>
     </head>
     <body>
@@ -63,7 +65,6 @@ app.get('/admin', (req, res) => {
 
             <div id="admin-dashboard" class="hidden">
                 
-                <!-- Main Navigation -->
                 <div class="main-nav">
                     <button class="main-nav-btn active" id="nav-categories-btn" onclick="showMainSection('categories')">📋 Manage Categories</button>
                     <button class="main-nav-btn" id="nav-rules-btn" onclick="showMainSection('rules')">⚖️ Manage Platform Rules</button>
@@ -83,6 +84,15 @@ app.get('/admin', (req, res) => {
                         <div class="form-row">
                             <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
                             <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
+                            <!-- NEW GENDER TARGET DROPDOWN -->
+                            <div class="form-group">
+                                <label>Show to:</label>
+                                <select id="gender-target">
+                                    <option value="Both">Both (Men & Women)</option>
+                                    <option value="Men Only">Men Only</option>
+                                    <option value="Women Only">Women Only</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group"><label>Answer Options:</label><textarea id="a-options"></textarea></div>
@@ -95,7 +105,7 @@ app.get('/admin', (req, res) => {
                         <h2 id="table-title">Category</h2>
                         <table>
                             <thead>
-                                <tr><th>Actions</th><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr>
+                                <tr><th>Actions</th><th>Target</th><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr>
                             </thead>
                             <tbody id="table-body"></tbody>
                         </table>
@@ -106,7 +116,6 @@ app.get('/admin', (req, res) => {
                 <div id="section-rules" class="hidden">
                     <div class="form-section">
                         <h2>⚖️ Platform Rules & Regulations</h2>
-                        <p style="font-size: 14px; color: #bdc3c7;">This text will appear at the top of the feature-form for every user. They must agree to this to proceed.</p>
                         <div class="form-group">
                             <textarea id="rules-content" rows="15" style="width:100%; font-family: monospace;"></textarea>
                         </div>
@@ -130,7 +139,7 @@ app.get('/admin', (req, res) => {
                     document.getElementById('admin-dashboard').classList.remove('hidden');
                     generateNavTabs();
                     loadQuestions();
-                    loadRules(); // Load rules on login
+                    loadRules(); 
                 } else { document.getElementById('login-msg').innerText = "Incorrect Password."; }
             }
 
@@ -148,7 +157,6 @@ app.get('/admin', (req, res) => {
                 }
             }
 
-            // --- RULES LOGIC ---
             async function loadRules() {
                 try {
                     const res = await fetch('/api/admin/rules');
@@ -166,12 +174,9 @@ app.get('/admin', (req, res) => {
                 if(response.ok) {
                     document.getElementById('rules-msg').innerText = "✅ Rules Updated successfully!";
                     setTimeout(() => document.getElementById('rules-msg').innerText = "", 3000);
-                } else {
-                    alert("Error saving rules.");
-                }
+                } else { alert("Error saving rules."); }
             }
 
-            // --- CATEGORIES LOGIC ---
             function generateNavTabs() {
                 const nav = document.getElementById('nav-tabs');
                 let html = '';
@@ -198,6 +203,7 @@ app.get('/admin', (req, res) => {
                 const q_num = document.getElementById('q-num').value;
                 const q_subject = document.getElementById('q-subject').value;
                 const a_options = document.getElementById('a-options').value;
+                const gender_target = document.getElementById('gender-target').value;
                 
                 if(!cat_id || !q_subject || !a_options) { alert("Fill all fields."); return; }
 
@@ -208,7 +214,14 @@ app.get('/admin', (req, res) => {
 
                 const response = await fetch(url, {
                     method: method, headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ category_id: cat_id, category_name: cat_name, question_num: q_num, subject: q_subject, answers: a_options })
+                    body: JSON.stringify({ 
+                        category_id: cat_id, 
+                        category_name: cat_name, 
+                        question_num: q_num, 
+                        subject: q_subject, 
+                        answers: a_options,
+                        gender_target: gender_target
+                    })
                 });
                 
                 if(response.ok) {
@@ -230,11 +243,12 @@ app.get('/admin', (req, res) => {
                 }
             }
 
-            function editQuestion(id, subject, answers, q_num) {
+            function editQuestion(id, subject, answers, q_num, target) {
                 document.getElementById('edit-id').value = id;
                 document.getElementById('q-subject').value = subject;
                 document.getElementById('a-options').value = answers;
                 document.getElementById('q-num').value = q_num;
+                document.getElementById('gender-target').value = target || 'Both';
                 document.getElementById('form-title').innerText = "Edit Question";
                 document.getElementById('save-btn').innerText = "Update Database";
                 window.scrollTo(0, 0);
@@ -242,25 +256,33 @@ app.get('/admin', (req, res) => {
 
             async function loadQuestions() {
                 const tbody = document.getElementById('table-body');
-                tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Loading...</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">Loading...</td></tr>';
                 try {
                     const response = await fetch('/api/admin/questions/' + currentCategory);
                     const data = await response.json();
                     if(!response.ok) throw new Error();
-                    if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">No questions yet.</td></tr>'; return; }
+                    if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">No questions yet.</td></tr>'; return; }
 
                     let html = '';
                     data.forEach(row => {
                         const answersArray = row.answers ? row.answers.split(',').map(a => a.trim()) : [];
+                        
+                        // Format the Target Badge
+                        let badge = '<span class="badge-both">Both</span>';
+                        if(row.gender_target === 'Men Only') badge = '<span class="badge-m">Men</span>';
+                        if(row.gender_target === 'Women Only') badge = '<span class="badge-w">Women</span>';
+
                         html += '<tr>';
-                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ', \\'' + row.subject + '\\', \\'' + row.answers + '\\', ' + row.question_num + ')">✏️ Edit</button> ';
+                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ', \\'' + row.subject + '\\', \\'' + row.answers + '\\', ' + row.question_num + ', \\'' + row.gender_target + '\\')">✏️ Edit</button> ';
                         html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
+                        html += '<td>' + badge + '</td>';
                         html += '<td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
+                        
                         for(let i=0; i<9; i++) { html += '<td>' + (answersArray[i] ? answersArray[i] : '') + '</td>'; }
                         html += '</tr>';
                     });
                     tbody.innerHTML = html;
-                } catch (err) { tbody.innerHTML = '<tr><td colspan="12" class="error">Failed to load</td></tr>'; }
+                } catch (err) { tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load</td></tr>'; }
             }
         </script>
     </body>
@@ -268,13 +290,11 @@ app.get('/admin', (req, res) => {
     `);
 });
 
-// --- API ROUTES ---
 app.post('/api/admin/login', (req, res) => {
     if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
     else res.status(401).json({ success: false });
 });
 
-// RULES API
 app.get('/api/admin/rules', async (req, res) => {
     try {
         const result = await pool.query('SELECT content FROM platform_rules ORDER BY id ASC LIMIT 1');
@@ -285,7 +305,6 @@ app.get('/api/admin/rules', async (req, res) => {
 app.post('/api/admin/rules', async (req, res) => {
     try {
         const { content } = req.body;
-        // Check if rules exist, if so update, if not insert
         const check = await pool.query('SELECT id FROM platform_rules LIMIT 1');
         if(check.rows.length > 0) {
             await pool.query('UPDATE platform_rules SET content = $1, last_updated = CURRENT_TIMESTAMP WHERE id = $2', [content, check.rows[0].id]);
@@ -296,13 +315,12 @@ app.post('/api/admin/rules', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
 
-// CATEGORIES API
 app.post('/api/admin/category', async (req, res) => {
     try {
-        const { category_id, category_name, question_num, subject, answers } = req.body;
+        const { category_id, category_name, question_num, subject, answers, gender_target } = req.body;
         await pool.query(
-            'INSERT INTO features (user_id, category_id, category_name, question_num, subject, answers) VALUES (NULL, $1, $2, $3, $4, $5)',
-            [category_id, category_name, question_num, subject, answers]
+            'INSERT INTO features (user_id, category_id, category_name, question_num, subject, answers, gender_target) VALUES (NULL, $1, $2, $3, $4, $5, $6)',
+            [category_id, category_name, question_num, subject, answers, gender_target]
         );
         res.status(201).json({ message: "Saved" });
     } catch (err) { res.status(500).json({ error: "Failed" }); }
@@ -311,10 +329,10 @@ app.post('/api/admin/category', async (req, res) => {
 app.put('/api/admin/category/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        const { category_id, category_name, question_num, subject, answers } = req.body;
+        const { category_id, category_name, question_num, subject, answers, gender_target } = req.body;
         await pool.query(
-            'UPDATE features SET category_id=$1, category_name=$2, question_num=$3, subject=$4, answers=$5 WHERE id=$6',
-            [category_id, category_name, question_num, subject, answers, id]
+            'UPDATE features SET category_id=$1, category_name=$2, question_num=$3, subject=$4, answers=$5, gender_target=$6 WHERE id=$7',
+            [category_id, category_name, question_num, subject, answers, gender_target, id]
         );
         res.status(200).json({ message: "Updated" });
     } catch (err) { res.status(500).json({ error: "Failed to update" }); }
