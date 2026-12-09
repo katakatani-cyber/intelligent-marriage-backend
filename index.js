@@ -33,9 +33,10 @@ app.get('/admin', (req, res) => {
             th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
             th { background: #ffc000; }
             
-            .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+            .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; flex-wrap: wrap;}
             .main-nav-btn { background: #2c3e50; color: white; padding: 10px 20px; cursor: pointer; border: none; font-weight: bold; width: auto; border-radius: 4px 4px 0 0;}
             .main-nav-btn.active { background: #3498db; }
+            .btn-reorder { background: #9b59b6; }
 
             .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
             .nav-tab { background: #bdc3c7; color: #333; padding: 8px 12px; cursor: pointer; border: none; font-weight: bold; width: auto;}
@@ -67,6 +68,7 @@ app.get('/admin', (req, res) => {
                 
                 <div class="main-nav">
                     <button class="main-nav-btn active" id="nav-categories-btn" onclick="showMainSection('categories')">📋 Manage Categories</button>
+                    <button class="main-nav-btn btn-reorder" id="nav-reorder-btn" onclick="showMainSection('reorder')">🔄 Reorder Categories</button>
                     <button class="main-nav-btn" id="nav-rules-btn" onclick="showMainSection('rules')">⚖️ Manage Platform Rules</button>
                 </div>
 
@@ -111,6 +113,43 @@ app.get('/admin', (req, res) => {
                     </div>
                 </div>
 
+                <!-- REORDER SECTION -->
+                <div id="section-reorder" class="hidden">
+                    <div class="form-section" style="max-width: 600px;">
+                        <h2>🔄 Reorder Categories Safely</h2>
+                        <p style="color: #bdc3c7; font-size: 14px;">This tool allows you to swap two categories perfectly. All questions inside them will move automatically.</p>
+                        <div class="form-row" style="align-items: flex-end;">
+                            <div class="form-group">
+                                <label>Category to Move:</label>
+                                <select id="swap-from">
+                                    <option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option>
+                                    <option value="4">Category 4</option><option value="5">Category 5</option><option value="6">Category 6</option>
+                                    <option value="7">Category 7</option><option value="8">Category 8</option><option value="9">Category 9</option>
+                                    <option value="10">Category 10</option><option value="11">Category 11</option><option value="12">Category 12</option>
+                                    <option value="13">Category 13</option><option value="14">Category 14</option><option value="15">Category 15</option>
+                                    <option value="16">Category 16</option><option value="17">Category 17</option><option value="18">Category 18</option>
+                                    <option value="19">Category 19</option><option value="20">Category 20</option>
+                                </select>
+                            </div>
+                            <div style="font-weight: bold; padding-bottom: 10px;">🔄 SWAP WITH 🔄</div>
+                            <div class="form-group">
+                                <label>New Position:</label>
+                                <select id="swap-to">
+                                    <option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option>
+                                    <option value="4">Category 4</option><option value="5">Category 5</option><option value="6">Category 6</option>
+                                    <option value="7">Category 7</option><option value="8">Category 8</option><option value="9">Category 9</option>
+                                    <option value="10">Category 10</option><option value="11">Category 11</option><option value="12">Category 12</option>
+                                    <option value="13">Category 13</option><option value="14">Category 14</option><option value="15">Category 15</option>
+                                    <option value="16">Category 16</option><option value="17">Category 17</option><option value="18">Category 18</option>
+                                    <option value="19">Category 19</option><option value="20">Category 20</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="swapCategories()" style="background: #9b59b6;">Confirm Swap</button>
+                        <div id="reorder-msg" class="success"></div>
+                    </div>
+                </div>
+
                 <!-- RULES SECTION -->
                 <div id="section-rules" class="hidden">
                     <div class="form-section">
@@ -128,7 +167,7 @@ app.get('/admin', (req, res) => {
 
         <script>
             let currentCategory = 1;
-            let allQuestionsData = []; // Store data safely to prevent apostrophe issues
+            let allQuestionsData = []; 
             
             async function loginAdmin() {
                 const password = document.getElementById('admin-password').value;
@@ -144,16 +183,33 @@ app.get('/admin', (req, res) => {
             }
 
             function showMainSection(section) {
-                if(section === 'categories') {
-                    document.getElementById('section-categories').classList.remove('hidden');
-                    document.getElementById('section-rules').classList.add('hidden');
-                    document.getElementById('nav-categories-btn').classList.add('active');
-                    document.getElementById('nav-rules-btn').classList.remove('active');
-                } else {
-                    document.getElementById('section-categories').classList.add('hidden');
-                    document.getElementById('section-rules').classList.remove('hidden');
-                    document.getElementById('nav-categories-btn').classList.remove('active');
-                    document.getElementById('nav-rules-btn').classList.add('active');
+                document.getElementById('section-categories').classList.add('hidden');
+                document.getElementById('section-reorder').classList.add('hidden');
+                document.getElementById('section-rules').classList.add('hidden');
+                
+                document.getElementById('nav-categories-btn').classList.remove('active');
+                document.getElementById('nav-reorder-btn').classList.remove('active');
+                document.getElementById('nav-rules-btn').classList.remove('active');
+
+                document.getElementById('section-' + section).classList.remove('hidden');
+                document.getElementById('nav-' + section + '-btn').classList.add('active');
+            }
+
+            async function swapCategories() {
+                const from = document.getElementById('swap-from').value;
+                const to = document.getElementById('swap-to').value;
+                if(from === to) { alert("Please select two different categories."); return; }
+
+                if(confirm("Are you sure you want to swap Category " + from + " with Category " + to + "?")) {
+                    const response = await fetch('/api/admin/reorder', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ from_cat: from, to_cat: to })
+                    });
+                    if(response.ok) {
+                        document.getElementById('reorder-msg').innerText = "✅ Categories swapped successfully!";
+                        setTimeout(() => document.getElementById('reorder-msg').innerText = "", 3000);
+                        loadQuestions(); // Refresh table if it's open behind
+                    } else { alert("Error swapping categories."); }
                 }
             }
 
@@ -243,7 +299,6 @@ app.get('/admin', (req, res) => {
                 }
             }
 
-            // FIXED EDIT FUNCTION: Uses the ID to find the data safely
             function editQuestion(id) {
                 const rowData = allQuestionsData.find(r => r.id === id);
                 if(!rowData) return;
@@ -266,7 +321,7 @@ app.get('/admin', (req, res) => {
                     const data = await response.json();
                     if(!response.ok) throw new Error();
                     
-                    allQuestionsData = data; // Save the raw data to a safe variable
+                    allQuestionsData = data;
                     
                     if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">No questions yet.</td></tr>'; return; }
 
@@ -279,7 +334,6 @@ app.get('/admin', (req, res) => {
                         if(row.gender_target === 'Women Only') badge = '<span class="badge-w">Women</span>';
 
                         html += '<tr>';
-                        // We only pass the ID to the edit function now
                         html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ')">✏️ Edit</button> ';
                         html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
                         html += '<td>' + badge + '</td>';
@@ -300,6 +354,20 @@ app.get('/admin', (req, res) => {
 app.post('/api/admin/login', (req, res) => {
     if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
     else res.status(401).json({ success: false });
+});
+
+// --- NEW REORDER ROUTE ---
+app.post('/api/admin/reorder', async (req, res) => {
+    try {
+        const { from_cat, to_cat } = req.body;
+        // This safely swaps the category numbers for all questions in those two categories
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [to_cat, from_cat]);
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [from_cat, to_cat]);
+        res.status(200).json({ message: "Swapped" });
+    } catch (err) { 
+        console.error(err);
+        res.status(500).json({ error: "Failed to swap" }); 
+    }
 });
 
 app.get('/api/admin/rules', async (req, res) => {
