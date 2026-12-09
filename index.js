@@ -84,7 +84,6 @@ app.get('/admin', (req, res) => {
                         <div class="form-row">
                             <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
                             <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
-                            <!-- NEW GENDER TARGET DROPDOWN -->
                             <div class="form-group">
                                 <label>Show to:</label>
                                 <select id="gender-target">
@@ -129,6 +128,7 @@ app.get('/admin', (req, res) => {
 
         <script>
             let currentCategory = 1;
+            let allQuestionsData = []; // Store data safely to prevent apostrophe issues
             
             async function loginAdmin() {
                 const password = document.getElementById('admin-password').value;
@@ -243,12 +243,16 @@ app.get('/admin', (req, res) => {
                 }
             }
 
-            function editQuestion(id, subject, answers, q_num, target) {
-                document.getElementById('edit-id').value = id;
-                document.getElementById('q-subject').value = subject;
-                document.getElementById('a-options').value = answers;
-                document.getElementById('q-num').value = q_num;
-                document.getElementById('gender-target').value = target || 'Both';
+            // FIXED EDIT FUNCTION: Uses the ID to find the data safely
+            function editQuestion(id) {
+                const rowData = allQuestionsData.find(r => r.id === id);
+                if(!rowData) return;
+
+                document.getElementById('edit-id').value = rowData.id;
+                document.getElementById('q-subject').value = rowData.subject;
+                document.getElementById('a-options').value = rowData.answers;
+                document.getElementById('q-num').value = rowData.question_num;
+                document.getElementById('gender-target').value = rowData.gender_target || 'Both';
                 document.getElementById('form-title').innerText = "Edit Question";
                 document.getElementById('save-btn').innerText = "Update Database";
                 window.scrollTo(0, 0);
@@ -261,19 +265,22 @@ app.get('/admin', (req, res) => {
                     const response = await fetch('/api/admin/questions/' + currentCategory);
                     const data = await response.json();
                     if(!response.ok) throw new Error();
+                    
+                    allQuestionsData = data; // Save the raw data to a safe variable
+                    
                     if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">No questions yet.</td></tr>'; return; }
 
                     let html = '';
                     data.forEach(row => {
                         const answersArray = row.answers ? row.answers.split(',').map(a => a.trim()) : [];
                         
-                        // Format the Target Badge
                         let badge = '<span class="badge-both">Both</span>';
                         if(row.gender_target === 'Men Only') badge = '<span class="badge-m">Men</span>';
                         if(row.gender_target === 'Women Only') badge = '<span class="badge-w">Women</span>';
 
                         html += '<tr>';
-                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ', \\'' + row.subject + '\\', \\'' + row.answers + '\\', ' + row.question_num + ', \\'' + row.gender_target + '\\')">✏️ Edit</button> ';
+                        // We only pass the ID to the edit function now
+                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ')">✏️ Edit</button> ';
                         html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
                         html += '<td>' + badge + '</td>';
                         html += '<td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
