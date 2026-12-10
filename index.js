@@ -27,6 +27,7 @@ app.get('/admin', (req, res) => {
             .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
             .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
             input, textarea, select { padding: 10px; border-radius: 4px; border: none; font-size: 14px; }
+            input[readonly] { background-color: #95a5a6; color: #333; cursor: not-allowed; } /* Style for locked input */
             button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
             .table-section { background: #ecf0f1; color: #333; padding: 20px; border-radius: 8px; overflow-x: auto; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; white-space: nowrap; }
@@ -80,7 +81,7 @@ app.get('/admin', (req, res) => {
                         <h2 id="form-title">Add New Question</h2>
                         <input type="hidden" id="edit-id" value="">
                         <div class="form-row">
-                            <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id"></div>
+                            <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id" readonly></div>
                             <div class="form-group"><label>Category Name:</label><input type="text" id="cat-name"></div>
                         </div>
                         <div class="form-row">
@@ -208,7 +209,7 @@ app.get('/admin', (req, res) => {
                     if(response.ok) {
                         document.getElementById('reorder-msg').innerText = "✅ Categories swapped successfully!";
                         setTimeout(() => document.getElementById('reorder-msg').innerText = "", 3000);
-                        loadQuestions(); // Refresh table if it's open behind
+                        loadQuestions(); 
                     } else { alert("Error swapping categories."); }
                 }
             }
@@ -246,9 +247,16 @@ app.get('/admin', (req, res) => {
                 btn.classList.add('active');
                 document.getElementById('cat-id').value = catId;
                 document.getElementById('table-title').innerText = "Category " + catId;
+                
+                // Reset form
                 document.getElementById('form-title').innerText = "Add New Question";
                 document.getElementById('edit-id').value = ""; 
                 document.getElementById('save-btn').innerText = "Save to Database";
+                document.getElementById('q-num').removeAttribute('readonly'); // Unlock the number field for new entries
+                document.getElementById('q-num').value = "";
+                document.getElementById('q-subject').value = "";
+                document.getElementById('a-options').value = "";
+                
                 loadQuestions();
             }
 
@@ -284,9 +292,11 @@ app.get('/admin', (req, res) => {
                     document.getElementById('save-msg').innerText = "✅ Saved!";
                     document.getElementById('q-subject').value = '';
                     document.getElementById('a-options').value = '';
+                    document.getElementById('q-num').value = '';
                     document.getElementById('edit-id').value = "";
                     document.getElementById('form-title').innerText = "Add New Question";
                     document.getElementById('save-btn').innerText = "Save to Database";
+                    document.getElementById('q-num').removeAttribute('readonly');
                     loadQuestions();
                 } else { alert("Error saving data."); }
             }
@@ -308,6 +318,10 @@ app.get('/admin', (req, res) => {
                 document.getElementById('a-options').value = rowData.answers;
                 document.getElementById('q-num').value = rowData.question_num;
                 document.getElementById('gender-target').value = rowData.gender_target || 'Both';
+                
+                // LOCK the question number so it can't be accidentally changed
+                document.getElementById('q-num').setAttribute('readonly', true);
+
                 document.getElementById('form-title').innerText = "Edit Question";
                 document.getElementById('save-btn').innerText = "Update Database";
                 window.scrollTo(0, 0);
@@ -356,18 +370,13 @@ app.post('/api/admin/login', (req, res) => {
     else res.status(401).json({ success: false });
 });
 
-// --- NEW REORDER ROUTE ---
 app.post('/api/admin/reorder', async (req, res) => {
     try {
         const { from_cat, to_cat } = req.body;
-        // This safely swaps the category numbers for all questions in those two categories
         await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [to_cat, from_cat]);
         await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [from_cat, to_cat]);
         res.status(200).json({ message: "Swapped" });
-    } catch (err) { 
-        console.error(err);
-        res.status(500).json({ error: "Failed to swap" }); 
-    }
+    } catch (err) { res.status(500).json({ error: "Failed to swap" }); }
 });
 
 app.get('/api/admin/rules', async (req, res) => {
