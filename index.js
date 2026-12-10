@@ -27,11 +27,11 @@ app.get('/admin', (req, res) => {
             .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
             .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
             input, textarea, select { padding: 10px; border-radius: 4px; border: none; font-size: 14px; }
-            input[readonly] { background-color: #95a5a6; color: #333; cursor: not-allowed; } /* Style for locked input */
+            input[readonly] { background-color: #95a5a6; color: #333; cursor: not-allowed; }
             button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
             .table-section { background: #ecf0f1; color: #333; padding: 20px; border-radius: 8px; overflow-x: auto; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; white-space: nowrap; }
-            th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
+            th, td { border: 1px solid #7f8c8d; padding: 10px; text-align: left; vertical-align: middle;}
             th { background: #ffc000; }
             
             .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; flex-wrap: wrap;}
@@ -48,9 +48,12 @@ app.get('/admin', (req, res) => {
             .success { color: #2ecc71; font-weight: bold; text-align: center; }
             .btn-delete { background: #e74c3c; padding: 5px 10px; width: auto; font-size: 12px; }
             .btn-edit { background: #f39c12; padding: 5px 10px; width: auto; font-size: 12px; }
+            .btn-move { background: #27ae60; padding: 5px 10px; width: auto; font-size: 12px; }
             .badge-m { background: #3498db; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
             .badge-w { background: #e91e63; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
             .badge-both { background: #9b59b6; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+            
+            .move-input { width: 50px; padding: 5px; text-align: center; font-size: 12px; border: 1px solid #ccc; border-radius: 4px;}
         </style>
     </head>
     <body>
@@ -69,7 +72,6 @@ app.get('/admin', (req, res) => {
                 
                 <div class="main-nav">
                     <button class="main-nav-btn active" id="nav-categories-btn" onclick="showMainSection('categories')">📋 Manage Categories</button>
-                    <button class="main-nav-btn btn-reorder" id="nav-reorder-btn" onclick="showMainSection('reorder')">🔄 Reorder Categories</button>
                     <button class="main-nav-btn" id="nav-rules-btn" onclick="showMainSection('rules')">⚖️ Manage Platform Rules</button>
                 </div>
 
@@ -107,47 +109,10 @@ app.get('/admin', (req, res) => {
                         <h2 id="table-title">Category</h2>
                         <table>
                             <thead>
-                                <tr><th>Actions</th><th>Target</th><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr>
+                                <tr><th>Actions & Move</th><th>Target</th><th>Q-N.</th><th>Subject</th><th>A-1</th><th>A-2</th><th>A-3</th><th>A-4</th><th>A-5</th><th>A-6</th><th>A-7</th><th>A-8</th><th>A-9</th></tr>
                             </thead>
                             <tbody id="table-body"></tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- REORDER SECTION -->
-                <div id="section-reorder" class="hidden">
-                    <div class="form-section" style="max-width: 600px;">
-                        <h2>🔄 Reorder Categories Safely</h2>
-                        <p style="color: #bdc3c7; font-size: 14px;">This tool allows you to swap two categories perfectly. All questions inside them will move automatically.</p>
-                        <div class="form-row" style="align-items: flex-end;">
-                            <div class="form-group">
-                                <label>Category to Move:</label>
-                                <select id="swap-from">
-                                    <option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option>
-                                    <option value="4">Category 4</option><option value="5">Category 5</option><option value="6">Category 6</option>
-                                    <option value="7">Category 7</option><option value="8">Category 8</option><option value="9">Category 9</option>
-                                    <option value="10">Category 10</option><option value="11">Category 11</option><option value="12">Category 12</option>
-                                    <option value="13">Category 13</option><option value="14">Category 14</option><option value="15">Category 15</option>
-                                    <option value="16">Category 16</option><option value="17">Category 17</option><option value="18">Category 18</option>
-                                    <option value="19">Category 19</option><option value="20">Category 20</option>
-                                </select>
-                            </div>
-                            <div style="font-weight: bold; padding-bottom: 10px;">🔄 SWAP WITH 🔄</div>
-                            <div class="form-group">
-                                <label>New Position:</label>
-                                <select id="swap-to">
-                                    <option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option>
-                                    <option value="4">Category 4</option><option value="5">Category 5</option><option value="6">Category 6</option>
-                                    <option value="7">Category 7</option><option value="8">Category 8</option><option value="9">Category 9</option>
-                                    <option value="10">Category 10</option><option value="11">Category 11</option><option value="12">Category 12</option>
-                                    <option value="13">Category 13</option><option value="14">Category 14</option><option value="15">Category 15</option>
-                                    <option value="16">Category 16</option><option value="17">Category 17</option><option value="18">Category 18</option>
-                                    <option value="19">Category 19</option><option value="20">Category 20</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button onclick="swapCategories()" style="background: #9b59b6;">Confirm Swap</button>
-                        <div id="reorder-msg" class="success"></div>
                     </div>
                 </div>
 
@@ -184,33 +149,16 @@ app.get('/admin', (req, res) => {
             }
 
             function showMainSection(section) {
-                document.getElementById('section-categories').classList.add('hidden');
-                document.getElementById('section-reorder').classList.add('hidden');
-                document.getElementById('section-rules').classList.add('hidden');
-                
-                document.getElementById('nav-categories-btn').classList.remove('active');
-                document.getElementById('nav-reorder-btn').classList.remove('active');
-                document.getElementById('nav-rules-btn').classList.remove('active');
-
-                document.getElementById('section-' + section).classList.remove('hidden');
-                document.getElementById('nav-' + section + '-btn').classList.add('active');
-            }
-
-            async function swapCategories() {
-                const from = document.getElementById('swap-from').value;
-                const to = document.getElementById('swap-to').value;
-                if(from === to) { alert("Please select two different categories."); return; }
-
-                if(confirm("Are you sure you want to swap Category " + from + " with Category " + to + "?")) {
-                    const response = await fetch('/api/admin/reorder', {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ from_cat: from, to_cat: to })
-                    });
-                    if(response.ok) {
-                        document.getElementById('reorder-msg').innerText = "✅ Categories swapped successfully!";
-                        setTimeout(() => document.getElementById('reorder-msg').innerText = "", 3000);
-                        loadQuestions(); 
-                    } else { alert("Error swapping categories."); }
+                if(section === 'categories') {
+                    document.getElementById('section-categories').classList.remove('hidden');
+                    document.getElementById('section-rules').classList.add('hidden');
+                    document.getElementById('nav-categories-btn').classList.add('active');
+                    document.getElementById('nav-rules-btn').classList.remove('active');
+                } else {
+                    document.getElementById('section-categories').classList.add('hidden');
+                    document.getElementById('section-rules').classList.remove('hidden');
+                    document.getElementById('nav-categories-btn').classList.remove('active');
+                    document.getElementById('nav-rules-btn').classList.add('active');
                 }
             }
 
@@ -248,11 +196,10 @@ app.get('/admin', (req, res) => {
                 document.getElementById('cat-id').value = catId;
                 document.getElementById('table-title').innerText = "Category " + catId;
                 
-                // Reset form
                 document.getElementById('form-title').innerText = "Add New Question";
                 document.getElementById('edit-id').value = ""; 
                 document.getElementById('save-btn').innerText = "Save to Database";
-                document.getElementById('q-num').removeAttribute('readonly'); // Unlock the number field for new entries
+                document.getElementById('q-num').removeAttribute('readonly'); 
                 document.getElementById('q-num').value = "";
                 document.getElementById('q-subject').value = "";
                 document.getElementById('a-options').value = "";
@@ -309,6 +256,22 @@ app.get('/admin', (req, res) => {
                 }
             }
 
+            async function moveQuestion(id) {
+                const newCat = document.getElementById('move-cat-' + id).value;
+                if(!newCat) { alert("Please enter a category number."); return; }
+                if(newCat == currentCategory) { alert("It is already in this category."); return; }
+
+                if(confirm("Move this question to Category " + newCat + "?")) {
+                    const response = await fetch('/api/admin/move', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: id, new_category: newCat })
+                    });
+                    if(response.ok) {
+                        loadQuestions();
+                    } else { alert("Error moving question."); }
+                }
+            }
+
             function editQuestion(id) {
                 const rowData = allQuestionsData.find(r => r.id === id);
                 if(!rowData) return;
@@ -319,7 +282,6 @@ app.get('/admin', (req, res) => {
                 document.getElementById('q-num').value = rowData.question_num;
                 document.getElementById('gender-target').value = rowData.gender_target || 'Both';
                 
-                // LOCK the question number so it can't be accidentally changed
                 document.getElementById('q-num').setAttribute('readonly', true);
 
                 document.getElementById('form-title').innerText = "Edit Question";
@@ -348,8 +310,13 @@ app.get('/admin', (req, res) => {
                         if(row.gender_target === 'Women Only') badge = '<span class="badge-w">Women</span>';
 
                         html += '<tr>';
-                        html += '<td><button class="btn-edit" onclick="editQuestion(' + row.id + ')">✏️ Edit</button> ';
-                        html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Delete</button></td>';
+                        html += '<td style="display:flex; gap:5px; align-items:center;">';
+                        html += '<button class="btn-edit" onclick="editQuestion(' + row.id + ')">✏️ Edit</button> ';
+                        html += '<button class="btn-delete" onclick="deleteQuestion(' + row.id + ')">🗑️ Del</button>';
+                        html += '<input type="number" id="move-cat-' + row.id + '" class="move-input" placeholder="Cat #">';
+                        html += '<button class="btn-move" onclick="moveQuestion(' + row.id + ')">Move</button>';
+                        html += '</td>';
+                        
                         html += '<td>' + badge + '</td>';
                         html += '<td>' + (row.question_num || '') + '</td><td>' + (row.subject || '') + '</td>';
                         
@@ -370,13 +337,13 @@ app.post('/api/admin/login', (req, res) => {
     else res.status(401).json({ success: false });
 });
 
-app.post('/api/admin/reorder', async (req, res) => {
+// NEW ROUTE: Move a question to a different category safely
+app.post('/api/admin/move', async (req, res) => {
     try {
-        const { from_cat, to_cat } = req.body;
-        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [to_cat, from_cat]);
-        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [from_cat, to_cat]);
-        res.status(200).json({ message: "Swapped" });
-    } catch (err) { res.status(500).json({ error: "Failed to swap" }); }
+        const { id, new_category } = req.body;
+        await pool.query('UPDATE features SET category_id = $1 WHERE id = $2', [new_category, id]);
+        res.status(200).json({ message: "Moved" });
+    } catch (err) { res.status(500).json({ error: "Failed to move" }); }
 });
 
 app.get('/api/admin/rules', async (req, res) => {
