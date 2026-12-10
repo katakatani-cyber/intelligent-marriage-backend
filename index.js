@@ -84,7 +84,8 @@ app.get('/admin', (req, res) => {
                         <input type="hidden" id="edit-id" value="">
                         <div class="form-row">
                             <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id" readonly></div>
-                            <div class="form-group"><label>Category Name:</label><input type="text" id="cat-name"></div>
+                            <!-- Category name is now optional -->
+                            <div class="form-group"><label>Category Name (Optional):</label><input type="text" id="cat-name" placeholder="Leave blank if not needed"></div>
                         </div>
                         <div class="form-row">
                             <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
@@ -257,6 +258,7 @@ app.get('/admin', (req, res) => {
                 document.getElementById('q-num').value = "";
                 document.getElementById('q-subject').value = "";
                 document.getElementById('a-options').value = "";
+                document.getElementById('cat-name').value = ""; // Clear category name
                 
                 loadQuestions();
             }
@@ -270,7 +272,8 @@ app.get('/admin', (req, res) => {
                 const a_options = document.getElementById('a-options').value;
                 const gender_target = document.getElementById('gender-target').value;
                 
-                if(!cat_id || !q_subject || !a_options) { alert("Fill all fields."); return; }
+                // We only check if cat_id, q_subject, and a_options are filled
+                if(!cat_id || !q_subject || !a_options) { alert("Please fill Category ID, Subject, and Answers."); return; }
 
                 let url = '/api/admin/category';
                 let method = 'POST';
@@ -295,6 +298,7 @@ app.get('/admin', (req, res) => {
                     document.getElementById('a-options').value = '';
                     document.getElementById('q-num').value = '';
                     document.getElementById('edit-id').value = "";
+                    document.getElementById('cat-name').value = "";
                     document.getElementById('form-title').innerText = "Add New Question";
                     document.getElementById('save-btn').innerText = "Save to Database";
                     document.getElementById('q-num').removeAttribute('readonly');
@@ -335,8 +339,8 @@ app.get('/admin', (req, res) => {
                 document.getElementById('a-options').value = rowData.answers;
                 document.getElementById('q-num').value = rowData.question_num;
                 document.getElementById('gender-target').value = rowData.gender_target || 'Both';
+                document.getElementById('cat-name').value = rowData.category_name || '';
                 
-                // UNLOCKED! You can now edit the number safely.
                 document.getElementById('q-num').removeAttribute('readonly');
 
                 document.getElementById('form-title').innerText = "Edit Question";
