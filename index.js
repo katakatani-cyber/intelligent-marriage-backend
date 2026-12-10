@@ -37,7 +37,6 @@ app.get('/admin', (req, res) => {
             .main-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 10px; flex-wrap: wrap;}
             .main-nav-btn { background: #2c3e50; color: white; padding: 10px 20px; cursor: pointer; border: none; font-weight: bold; width: auto; border-radius: 4px 4px 0 0;}
             .main-nav-btn.active { background: #3498db; }
-            .btn-reorder { background: #9b59b6; }
 
             .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
             .nav-tab { background: #bdc3c7; color: #333; padding: 8px 12px; cursor: pointer; border: none; font-weight: bold; width: auto;}
@@ -337,7 +336,6 @@ app.post('/api/admin/login', (req, res) => {
     else res.status(401).json({ success: false });
 });
 
-// NEW ROUTE: Move a question to a different category safely
 app.post('/api/admin/move', async (req, res) => {
     try {
         const { id, new_category } = req.body;
@@ -397,9 +395,10 @@ app.delete('/api/admin/category/:id', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed to delete" }); }
 });
 
+// THIS IS THE MAGIC FIX: SORT BY QUESTION NUMBER
 app.get('/api/admin/questions/:category_id', async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY id ASC', [req.params.category_id]);
+        const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY question_num::int ASC', [req.params.category_id]);
         res.json(result.rows);
     } catch (err) { res.status(500).json({ error: "Failed to load" }); }
 });
