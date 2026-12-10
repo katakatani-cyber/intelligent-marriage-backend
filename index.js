@@ -79,15 +79,25 @@ app.get('/admin', (req, res) => {
                 <div id="section-categories">
                     <div class="nav-tabs" id="nav-tabs"></div>
                     
+                    <!-- NEW CATEGORY NAME BOX -->
+                    <div class="form-section" style="background: #2980b9; padding: 15px; margin-bottom: 20px;">
+                        <div class="form-row" style="align-items: flex-end; margin-bottom: 0;">
+                            <div class="form-group" style="flex: 3;">
+                                <label style="color: #fff; font-size: 16px;">Category Name (Set once here):</label>
+                                <input type="text" id="global-cat-name" placeholder="Enter category name here..." style="font-size: 16px; padding: 12px;">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <button onclick="saveCategoryName()" style="background: #2ecc71; height: 42px;">Update Category Name</button>
+                            </div>
+                        </div>
+                        <div id="cat-name-msg" class="success" style="margin-top: 10px;"></div>
+                    </div>
+
                     <div class="form-section">
                         <h2 id="form-title">Add New Question</h2>
                         <input type="hidden" id="edit-id" value="">
                         <div class="form-row">
                             <div class="form-group"><label>Category ID:</label><input type="number" id="cat-id" readonly></div>
-                            <!-- Category name is now optional -->
-                            <div class="form-group"><label>Category Name (Optional):</label><input type="text" id="cat-name" placeholder="Leave blank if not needed"></div>
-                        </div>
-                        <div class="form-row">
                             <div class="form-group"><label>Question No:</label><input type="number" id="q-num"></div>
                             <div class="form-group"><label>Subject:</label><input type="text" id="q-subject"></div>
                             <div class="form-group">
@@ -181,7 +191,7 @@ app.get('/admin', (req, res) => {
                     document.getElementById('login-screen').classList.add('hidden');
                     document.getElementById('admin-dashboard').classList.remove('hidden');
                     generateNavTabs();
-                    loadQuestions();
+                    switchCategory(1, document.querySelector('.nav-tab')); // Load Cat 1 by default
                     loadRules(); 
                 } else { document.getElementById('login-msg').innerText = "Incorrect Password."; }
             }
@@ -197,6 +207,23 @@ app.get('/admin', (req, res) => {
 
                 document.getElementById('section-' + section).classList.remove('hidden');
                 document.getElementById('nav-' + section + '-btn').classList.add('active');
+            }
+
+            async function saveCategoryName() {
+                const cat_id = document.getElementById('cat-id').value;
+                const name = document.getElementById('global-cat-name').value;
+                
+                if(!name) { alert("Please type a name first."); return; }
+
+                const response = await fetch('/api/admin/category-name', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category_id: cat_id, name: name })
+                });
+                if(response.ok) {
+                    document.getElementById('cat-name-msg').innerText = "✅ Category Name Updated!";
+                    setTimeout(() => document.getElementById('cat-name-msg').innerText = "", 3000);
+                    document.getElementById('table-title').innerText = "Category " + cat_id + ": " + name;
+                } else { alert("Error saving name."); }
             }
 
             async function swapCategories() {
@@ -240,17 +267,16 @@ app.get('/admin', (req, res) => {
             function generateNavTabs() {
                 const nav = document.getElementById('nav-tabs');
                 let html = '';
-                for(let i = 1; i <= 20; i++) { html += '<button class="nav-tab ' + (i === 1 ? 'active' : '') + '" onclick="switchCategory(' + i + ', this)">Cat ' + i + '</button>'; }
+                for(let i = 1; i <= 20; i++) { html += '<button class="nav-tab" onclick="switchCategory(' + i + ', this)">Cat ' + i + '</button>'; }
                 nav.innerHTML = html;
             }
 
-            function switchCategory(catId, btn) {
+            async function switchCategory(catId, btn) {
                 currentCategory = catId;
                 document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                document.getElementById('cat-id').value = catId;
-                document.getElementById('table-title').innerText = "Category " + catId;
                 
+                document.getElementById('cat-id').value = catId;
                 document.getElementById('form-title').innerText = "Add New Question";
                 document.getElementById('edit-id').value = ""; 
                 document.getElementById('save-btn').innerText = "Save to Database";
@@ -258,7 +284,18 @@ app.get('/admin', (req, res) => {
                 document.getElementById('q-num').value = "";
                 document.getElementById('q-subject').value = "";
                 document.getElementById('a-options').value = "";
-                document.getElementById('cat-name').value = ""; // Clear category name
+                
+                // Load Category Name
+                try {
+                    const res = await fetch('/api/admin/category-name/' + catId);
+                    const data = await res.json();
+                    const catName = data.name || "";
+                    document.getElementById('global-cat-name').value = catName;
+                    document.getElementById('table-title').innerText = "Category " + catId + (catName ? ": " + catName : "");
+                } catch (e) {
+                    document.getElementById('global-cat-name').value = "";
+                    document.getElementById('table-title').innerText = "Category " + catId;
+                }
                 
                 loadQuestions();
             }
@@ -266,14 +303,12 @@ app.get('/admin', (req, res) => {
             async function saveQuestion() {
                 const edit_id = document.getElementById('edit-id').value;
                 const cat_id = document.getElementById('cat-id').value;
-                const cat_name = document.getElementById('cat-name').value;
                 const q_num = document.getElementById('q-num').value;
                 const q_subject = document.getElementById('q-subject').value;
                 const a_options = document.getElementById('a-options').value;
                 const gender_target = document.getElementById('gender-target').value;
                 
-                // We only check if cat_id, q_subject, and a_options are filled
-                if(!cat_id || !q_subject || !a_options) { alert("Please fill Category ID, Subject, and Answers."); return; }
+                if(!cat_id || !q_subject || !a_options) { alert("Please fill Question No, Subject, and Answers."); return; }
 
                 let url = '/api/admin/category';
                 let method = 'POST';
@@ -284,7 +319,7 @@ app.get('/admin', (req, res) => {
                     method: method, headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
                         category_id: cat_id, 
-                        category_name: cat_name, 
+                        category_name: "", // We no longer save name here
                         question_num: q_num, 
                         subject: q_subject, 
                         answers: a_options,
@@ -298,7 +333,6 @@ app.get('/admin', (req, res) => {
                     document.getElementById('a-options').value = '';
                     document.getElementById('q-num').value = '';
                     document.getElementById('edit-id').value = "";
-                    document.getElementById('cat-name').value = "";
                     document.getElementById('form-title').innerText = "Add New Question";
                     document.getElementById('save-btn').innerText = "Save to Database";
                     document.getElementById('q-num').removeAttribute('readonly');
@@ -339,7 +373,6 @@ app.get('/admin', (req, res) => {
                 document.getElementById('a-options').value = rowData.answers;
                 document.getElementById('q-num').value = rowData.question_num;
                 document.getElementById('gender-target').value = rowData.gender_target || 'Both';
-                document.getElementById('cat-name').value = rowData.category_name || '';
                 
                 document.getElementById('q-num').removeAttribute('readonly');
 
@@ -394,6 +427,28 @@ app.get('/admin', (req, res) => {
 app.post('/api/admin/login', (req, res) => {
     if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
     else res.status(401).json({ success: false });
+});
+
+// NEW ROUTE: Get Category Name
+app.get('/api/admin/category-name/:id', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT name FROM category_names WHERE category_id = $1', [req.params.id]);
+        res.json(result.rows[0] || { name: "" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+// NEW ROUTE: Save Category Name
+app.post('/api/admin/category-name', async (req, res) => {
+    try {
+        const { category_id, name } = req.body;
+        const check = await pool.query('SELECT id FROM category_names WHERE category_id = $1', [category_id]);
+        if(check.rows.length > 0) {
+            await pool.query('UPDATE category_names SET name = $1 WHERE category_id = $2', [name, category_id]);
+        } else {
+            await pool.query('INSERT INTO category_names (category_id, name) VALUES ($1, $2)', [category_id, name]);
+        }
+        res.status(200).json({ message: "Saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
 
 app.post('/api/admin/reorder', async (req, res) => {
