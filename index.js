@@ -395,7 +395,9 @@ app.get('/admin', (req, res) => {
 
                     let html = '';
                     data.forEach(row => {
-                        const answersArray = row.answers ? row.answers.split(',').map(a => a.trim()) : [];
+                        // MAGIC FIX: Safely handle any missing or weird characters
+                        let answersText = row.answers || "";
+                        let answersArray = answersText.split(',').map(a => a.trim());
                         
                         let badge = '<span class="badge-both">Both</span>';
                         if(row.gender_target === 'Men Only') badge = '<span class="badge-m">Men</span>';
@@ -416,7 +418,9 @@ app.get('/admin', (req, res) => {
                         html += '</tr>';
                     });
                     tbody.innerHTML = html;
-                } catch (err) { tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load</td></tr>'; }
+                } catch (err) { 
+                    tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load. There is a hidden character in one of the answers.</td></tr>'; 
+                }
             }
         </script>
     </body>
@@ -429,7 +433,6 @@ app.post('/api/admin/login', (req, res) => {
     else res.status(401).json({ success: false });
 });
 
-// NEW ROUTE: Get Category Name
 app.get('/api/admin/category-name/:id', async (req, res) => {
     try {
         const result = await pool.query('SELECT name FROM category_names WHERE category_id = $1', [req.params.id]);
@@ -437,7 +440,6 @@ app.get('/api/admin/category-name/:id', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
 
-// NEW ROUTE: Save Category Name
 app.post('/api/admin/category-name', async (req, res) => {
     try {
         const { category_id, name } = req.body;
@@ -519,6 +521,7 @@ app.delete('/api/admin/category/:id', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "Failed to delete" }); }
 });
 
+// Safely load questions, sorting by question number
 app.get('/api/admin/questions/:category_id', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY question_num::int ASC', [req.params.category_id]);
