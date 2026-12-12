@@ -67,7 +67,6 @@ app.get('/admin', (req, res) => {
             
             .move-input { width: 50px; padding: 5px; text-align: center; font-size: 12px; border: 1px solid #ccc; border-radius: 4px;}
             
-            /* Music Player Style */
             .music-player { display: none; text-align: center; margin-bottom: 20px; background: rgba(255,255,255,0.8); padding: 10px; border-radius: 20px; border: 2px solid #e91e63; }
             .music-player audio { width: 100%; max-width: 400px; outline: none; }
         </style>
@@ -98,17 +97,14 @@ app.get('/admin', (req, res) => {
                 <div id="section-categories">
                     <div class="nav-tabs" id="nav-tabs"></div>
                     
-                    <!-- Music Player -->
                     <div class="music-player" id="music-player">
                         <p style="color: #e91e63; font-weight: bold; margin-bottom: 5px;">🎵 Romantic Atmosphere 🎵</p>
                         <audio id="bg-music" controls loop>
-                            <!-- You can change this link to any romantic instrumental MP3 you prefer -->
-                            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
-                            Your browser does not support the audio element.
+                            <!-- Softer Romantic Piano Track -->
+                            <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_7a2a2e1e6a.mp3" type="audio/mpeg">
                         </audio>
                     </div>
 
-                    <!-- NEW CATEGORY NAME BOX -->
                     <div class="form-section" style="background: #2980b9; padding: 15px; margin-bottom: 20px;">
                         <div class="form-row" style="align-items: flex-end; margin-bottom: 0;">
                             <div class="form-group" style="flex: 3;">
@@ -246,10 +242,8 @@ app.get('/admin', (req, res) => {
                 if (catId === 8) {
                     body.classList.add('love-theme');
                     player.style.display = 'block';
-                    // Try to play music (might be blocked by browser until user interacts)
                     audio.play().catch(e => console.log("Audio play blocked by browser"));
                     
-                    // Generate floating hearts
                     if(heartsContainer.innerHTML === '') {
                         for(let i=0; i<15; i++) {
                             let heart = document.createElement('div');
@@ -265,8 +259,46 @@ app.get('/admin', (req, res) => {
                     body.classList.remove('love-theme');
                     player.style.display = 'none';
                     audio.pause();
-                    heartsContainer.innerHTML = ''; // Remove hearts
+                    heartsContainer.innerHTML = '';
                 }
+            }
+
+            async function swapCategories() {
+                const from = document.getElementById('swap-from').value;
+                const to = document.getElementById('swap-to').value;
+                if(from === to) { alert("Please select two different categories."); return; }
+
+                if(confirm("Are you sure you want to swap Category " + from + " with Category " + to + "?")) {
+                    const response = await fetch('/api/admin/reorder', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ from_cat: from, to_cat: to })
+                    });
+                    if(response.ok) {
+                        document.getElementById('reorder-msg').innerText = "✅ Categories swapped successfully!";
+                        setTimeout(() => document.getElementById('reorder-msg').innerText = "", 3000);
+                        loadQuestions(); 
+                    } else { alert("Error swapping categories."); }
+                }
+            }
+
+            async function loadRules() {
+                try {
+                    const res = await fetch('/api/admin/rules');
+                    const data = await res.json();
+                    if(data.content) document.getElementById('rules-content').value = data.content;
+                } catch (e) { console.log("Error loading rules"); }
+            }
+
+            async function saveRules() {
+                const content = document.getElementById('rules-content').value;
+                const response = await fetch('/api/admin/rules', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content })
+                });
+                if(response.ok) {
+                    document.getElementById('rules-msg').innerText = "✅ Rules Updated successfully!";
+                    setTimeout(() => document.getElementById('rules-msg').innerText = "", 3000);
+                } else { alert("Error saving rules."); }
             }
 
             function generateNavTabs() {
@@ -290,7 +322,6 @@ app.get('/admin', (req, res) => {
                 document.getElementById('q-subject').value = "";
                 document.getElementById('a-options').value = "";
                 
-                // Activate Love Theme for Cat 8
                 toggleLoveTheme(catId);
 
                 try {
@@ -444,25 +475,24 @@ app.get('/admin', (req, res) => {
                     tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load. There is a hidden character in one of the answers.</td></tr>'; 
                 }
             }
-
-            // ... (Other functions like swapCategories, loadRules, saveRules stay the same)
         </script>
     </body>
     </html>
     `);
 });
 
-// ... (Keep all your existing backend routes exactly the same)
 app.post('/api/admin/login', (req, res) => {
     if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
     else res.status(401).json({ success: false });
 });
+
 app.get('/api/admin/category-name/:id', async (req, res) => {
     try {
         const result = await pool.query('SELECT name FROM category_names WHERE category_id = $1', [req.params.id]);
         res.json(result.rows[0] || { name: "" });
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
+
 app.post('/api/admin/category-name', async (req, res) => {
     try {
         const { category_id, name } = req.body;
@@ -475,6 +505,44 @@ app.post('/api/admin/category-name', async (req, res) => {
         res.status(200).json({ message: "Saved" });
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
+
+app.post('/api/admin/reorder', async (req, res) => {
+    try {
+        const { from_cat, to_cat } = req.body;
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [to_cat, from_cat]);
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [from_cat, to_cat]);
+        res.status(200).json({ message: "Swapped" });
+    } catch (err) { res.status(500).json({ error: "Failed to swap" }); }
+});
+
+app.post('/api/admin/move', async (req, res) => {
+    try {
+        const { id, new_category } = req.body;
+        await pool.query('UPDATE features SET category_id = $1 WHERE id = $2', [new_category, id]);
+        res.status(200).json({ message: "Moved" });
+    } catch (err) { res.status(500).json({ error: "Failed to move" }); }
+});
+
+app.get('/api/admin/rules', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT content FROM platform_rules ORDER BY id ASC LIMIT 1');
+        res.json(result.rows[0] || { content: "" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/rules', async (req, res) => {
+    try {
+        const { content } = req.body;
+        const check = await pool.query('SELECT id FROM platform_rules LIMIT 1');
+        if(check.rows.length > 0) {
+            await pool.query('UPDATE platform_rules SET content = $1, last_updated = CURRENT_TIMESTAMP WHERE id = $2', [content, check.rows[0].id]);
+        } else {
+            await pool.query('INSERT INTO platform_rules (content) VALUES ($1)', [content]);
+        }
+        res.status(200).json({ message: "Rules saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
 app.post('/api/admin/category', async (req, res) => {
     try {
         const { category_id, category_name, question_num, subject, answers, gender_target } = req.body;
@@ -485,6 +553,7 @@ app.post('/api/admin/category', async (req, res) => {
         res.status(201).json({ message: "Saved" });
     } catch (err) { res.status(500).json({ error: "Failed" }); }
 });
+
 app.put('/api/admin/category/:id', async (req, res) => {
     try {
         const { id } = req.params;
@@ -496,6 +565,7 @@ app.put('/api/admin/category/:id', async (req, res) => {
         res.status(200).json({ message: "Updated" });
     } catch (err) { res.status(500).json({ error: "Failed to update" }); }
 });
+
 app.delete('/api/admin/category/:id', async (req, res) => {
     try {
         const { id } = req.params;
@@ -503,6 +573,7 @@ app.delete('/api/admin/category/:id', async (req, res) => {
         res.status(200).json({ message: "Deleted" });
     } catch (err) { res.status(500).json({ error: "Failed to delete" }); }
 });
+
 app.get('/api/admin/questions/:category_id', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY question_num::int ASC', [req.params.category_id]);
