@@ -571,5 +571,167 @@ app.get('/admin', (req, res) => {
                         html += '</tr>';
                     });
                     tbody.innerHTML = html;
-                } catch (err) {
-                    tbody.innerHTML = '<tr><td colspan="13" class="error">
+                    } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load. There is a hidden character in one of the answers.</td></tr>';
+        }
+    }
+    </script>
+    </body>
+    </html>
+    `);
+});
+
+// ==========================================
+// 3. BACKEND ROUTES
+// ==========================================
+
+app.post('/api/admin/login', (req, res) => {
+    if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true });
+    else res.status(401).json({ success: false });
+});
+
+app.get('/api/admin/category-name/:id', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT name FROM category_names WHERE category_id = $1', [req.params.id]);
+        res.json(result.rows[0] || { name: "" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/category-name', async (req, res) => {
+    try {
+        const { category_id, name } = req.body;
+        const check = await pool.query('SELECT id FROM category_names WHERE category_id = $1', [category_id]);
+        if(check.rows.length > 0) {
+            await pool.query('UPDATE category_names SET name = $1 WHERE category_id = $2', [name, category_id]);
+        } else {
+            await pool.query('INSERT INTO category_names (category_id, name) VALUES ($1, $2)', [category_id, name]);
+        }
+        res.status(200).json({ message: "Saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/reorder', async (req, res) => {
+    try {
+        const { from_cat, to_cat } = req.body;
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [to_cat, from_cat]);
+        await pool.query('UPDATE features SET category_id = $1 WHERE category_id = $2', [from_cat, to_cat]);
+        res.status(200).json({ message: "Swapped" });
+    } catch (err) { res.status(500).json({ error: "Failed to swap" }); }
+});
+
+app.post('/api/admin/move', async (req, res) => {
+    try {
+        const { id, new_category } = req.body;
+        await pool.query('UPDATE features SET category_id = $1 WHERE id = $2', [new_category, id]);
+        res.status(200).json({ message: "Moved" });
+    } catch (err) { res.status(500).json({ error: "Failed to move" }); }
+});
+
+app.get('/api/admin/rules', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT content FROM platform_rules ORDER BY id ASC LIMIT 1');
+        res.json(result.rows[0] || { content: "" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/rules', async (req, res) => {
+    try {
+        const { content } = req.body;
+        const check = await pool.query('SELECT id FROM platform_rules LIMIT 1');
+        if(check.rows.length > 0) {
+            await pool.query('UPDATE platform_rules SET content = $1, last_updated = CURRENT_TIMESTAMP WHERE id = $2', [content, check.rows[0].id]);
+        } else {
+            await pool.query('INSERT INTO platform_rules (content) VALUES ($1)', [content]);
+        }
+        res.status(200).json({ message: "Rules saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.get('/api/admin/messages', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM admin_messages ORDER BY id DESC');
+        res.json(result.rows);
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/messages', async (req, res) => {
+    try {
+        const { message_type, priority, subject, body } = req.body;
+        const is_sent = priority === 'urgent';
+        const sent_at = is_sent ? new Date() : null;
+        await pool.query(
+            'INSERT INTO admin_messages (message_type, priority, subject, body, is_sent, sent_at) VALUES ($1, $2, $3, $4, $5, $6)',
+            [message_type, priority, subject, body, is_sent, sent_at]
+        );
+        res.status(201).json({ message: "Created" });
+    } catch (err) { console.error(err); res.status(500).json({ error: "Failed" }); }
+});
+
+app.delete('/api/admin/messages/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM admin_messages WHERE id = $1', [req.params.id]);
+        res.status(200).json({ message: "Deleted" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/messages/:id/resend', async (req, res) => {
+    try {
+        await pool.query('UPDATE admin_messages SET is_sent = TRUE, sent_at = CURRENT_TIMESTAMP WHERE id = $1', [req.params.id]);
+        res.status(200).json({ message: "Resent" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.get('/api/admin/edit-requests', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM edit_requests ORDER BY id DESC');
+        res.json(result.rows);
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.put('/api/admin/edit-requests/:id', async (req, res) => {
+    try {
+        const { status } = req.body;
+        await pool.query('UPDATE edit_requests SET status = $1, reviewed_at = CURRENT_TIMESTAMP WHERE id = $2', [status, req.params.id]);
+        res.status(200).json({ message: "Updated" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.post('/api/admin/category', async (req, res) => {
+    try {
+        const { category_id, category_name, question_num, subject, answers, gender_target } = req.body;
+        await pool.query(
+            'INSERT INTO features (user_id, category_id, category_name, question_num, subject, answers, gender_target) VALUES (NULL, $1, $2, $3, $4, $5, $6)',
+            [category_id, category_name, question_num, subject, answers, gender_target]
+        );
+        res.status(201).json({ message: "Saved" });
+    } catch (err) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.put('/api/admin/category/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { category_id, category_name, question_num, subject, answers, gender_target } = req.body;
+        await pool.query(
+            'UPDATE features SET category_id=$1, category_name=$2, question_num=$3, subject=$4, answers=$5, gender_target=$6 WHERE id=$7',
+            [category_id, category_name, question_num, subject, answers, gender_target, id]
+        );
+        res.status(200).json({ message: "Updated" });
+    } catch (err) { res.status(500).json({ error: "Failed to update" }); }
+});
+
+app.delete('/api/admin/category/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM features WHERE id=$1', [req.params.id]);
+        res.status(200).json({ message: "Deleted" });
+    } catch (err) { res.status(500).json({ error: "Failed to delete" }); }
+});
+
+app.get('/api/admin/questions/:category_id', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM features WHERE user_id IS NULL AND category_id = $1 ORDER BY question_num::int ASC', [req.params.category_id]);
+        res.json(result.rows);
+    } catch (err) { res.status(500).json({ error: "Failed to load" }); }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => { console.log('Server running'); });
