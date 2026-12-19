@@ -1,2 +1,351 @@
-<!-- views/user-dashboard.html — Day 3: User panel Items 1 to 7 -->
-<!-- Will be built Day 3 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Dashboard - Intelligent Marriage</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f4f7f6; margin: 0; color: #333; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 260px; background: #1a252f; color: #fff; padding: 20px 0; }
+  .sidebar h2 { text-align: center; color: #1abc9c; font-size: 20px; margin: 0 0 20px; }
+  .sidebar-item { padding: 14px 20px; cursor: pointer; font-weight: bold; border-left: 4px solid transparent; transition: 0.2s; }
+  .sidebar-item:hover { background: #34495e; }
+  .sidebar-item.active { background: #1abc9c; border-left: 4px solid #fff; }
+  .main { flex: 1; padding: 30px; background: #f9f9f9; }
+  .topbar { background: #fff; padding: 15px 20px; border-bottom: 2px solid #333; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .topbar .code { font-weight: bold; color: #e91e63; font-size: 16px; }
+  .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #ddd; margin-bottom: 20px; }
+  .card h3 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; color: #2c3e50; }
+  .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+  label { font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+  input, select, textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+  button { background: #3498db; color: #fff; padding: 10px 18px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  button:hover { opacity: 0.85; }
+  .btn-green { background: #2ecc71; }
+  .btn-red { background: #e74c3c; }
+  .btn-orange { background: #f39c12; color: #333; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+  th { background: #ecf0f1; }
+  .hidden { display: none; }
+  .blink-red { animation: blink 1.2s infinite; color: #c0392b; font-weight: bold; padding: 10px; background: #fdecea; border: 2px solid #e74c3c; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+  .badge-green { background: #d4edda; color: #155724; }
+  .badge-red { background: #f8d7da; color: #721c24; }
+  .badge-orange { background: #fff3cd; color: #856404; }
+  .photo-circle { width: 90px; height: 90px; border-radius: 50%; background: #ecf0f1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #777; border: 2px dashed #bbb; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>Intelligent Marriage</h2>
+    <div class="sidebar-item active" data-target="item1" onclick="switchTab(this)">1. Profile & Photos</div>
+    <div class="sidebar-item" data-target="item2" onclick="switchTab(this)">2. Features Form</div>
+    <div class="sidebar-item" data-target="item3" onclick="switchTab(this)">3. My Purchases</div>
+    <div class="sidebar-item" data-target="item4" onclick="switchTab(this)">4. Who Bought Me</div>
+    <div class="sidebar-item" data-target="item5" onclick="switchTab(this)">5. Messages Box</div>
+    <div class="sidebar-item" data-target="item6" onclick="switchTab(this)">6. Edit Profile Data</div>
+    <div class="sidebar-item" data-target="item7" onclick="switchTab(this)">7. Edit Timelines</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>Welcome, <span id="userName">User</span></div>
+      <div>Virtual Code: <span class="code" id="virtualCode">XXXX XXXX XX</span></div>
+    </div>
+
+    <!-- ITEM 1: PROFILE & PHOTOS -->
+    <div id="item1" class="card">
+      <h3>1. Virtual Identity & Residency</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Virtual ID:</label>
+          <input type="text" id="profileVirtualId" readonly value="XXXX XXXX XX">
+        </div>
+        <div class="form-group">
+          <label>Gender (fixed at signup):</label>
+          <input type="text" id="profileGender" readonly value="">
+        </div>
+        <div class="form-group">
+          <label>Country:</label>
+          <input type="text" id="profileCountry" readonly>
+        </div>
+        <div class="form-group">
+          <label>City:</label>
+          <input type="text" id="profileCity" readonly>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px;">Photos</h3>
+      <div class="form-row">
+        <div class="form-group" style="align-items:center;">
+          <div class="photo-circle">Face Photo</div>
+          <input type="text" id="facePhotoUrl" placeholder="Paste Face Photo URL" onchange="savePhoto('face', this.value)">
+        </div>
+        <div class="form-group" style="align-items:center;">
+          <div class="photo-circle">Body Photo</div>
+          <input type="text" id="bodyPhotoUrl" placeholder="Paste Body Photo URL" onchange="savePhoto('body', this.value)">
+        </div>
+        <div class="form-group" style="align-items:center;">
+          <div class="photo-circle">Passport</div>
+          <input type="text" id="passportUrl" placeholder="Paste Passport Image URL" onchange="savePhoto('passport', this.value)">
+        </div>
+      </div>
+      <div id="photoMsg" class="badge badge-green hidden">Photo updated</div>
+    </div>
+
+    <!-- ITEM 2: FEATURES FORM -->
+    <div id="item2" class="card hidden">
+      <h3>2. Features Form (Datasheet)</h3>
+      <p>Fill out all 15 categories (or 20 when available). Your answers are the core of matching.</p>
+      <button class="btn-green" onclick="openFeatureForm()">Open Features Form</button>
+      <div id="formLockNotice" class="blink-red hidden">⚠️ Your datasheet is currently LOCKED. Please agree to the latest Admin updates in the Messages Box to unlock it.</div>
+    </div>
+
+    <!-- ITEM 3: MY PURCHASES -->
+    <div id="item3" class="card hidden">
+      <h3>3. My Purchases (Datasheets & Contacts)</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Code</th><th>Days Left</th><th>Open</th></tr></thead>
+        <tbody id="purchasesBody"><tr><td colspan="5">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- ITEM 4: WHO BOUGHT ME -->
+    <div id="item4" class="card hidden">
+      <h3>4. Who Bought My Datasheet?</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Buyer Code</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody id="whoBoughtBody"><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- ITEM 5: MESSAGES BOX -->
+    <div id="item5" class="card hidden">
+      <h3>5. Messages Box (Admin)</h3>
+      <div id="messagesBox"></div>
+    </div>
+
+    <!-- ITEM 6: EDIT PROFILE DATA -->
+    <div id="item6" class="card hidden">
+      <h3>6. Edit Profile Data</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>New Mobile:</label>
+          <input type="text" id="editMobile" placeholder="Enter new mobile">
+          <button class="btn-orange" style="margin-top:5px;" onclick="sendOTP('mobile')">Send OTP</button>
+        </div>
+        <div class="form-group">
+          <label>New Email:</label>
+          <input type="email" id="editEmail" placeholder="Enter new email">
+          <button class="btn-orange" style="margin-top:5px;" onclick="sendOTP('email')">Send OTP</button>
+        </div>
+        <div class="form-group">
+          <label>New Country / City:</label>
+          <input type="text" id="editCountryCity" placeholder="Country, City">
+          <button class="btn-green" style="margin-top:5px;" onclick="submitCountryChange()">Submit to Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITEM 7: EDIT TIMELINES -->
+    <div id="item7" class="card hidden">
+      <h3>7. Datasheet / Feature-form Editing Timelines</h3>
+
+      <h4>Seasonal Edits (every 6 months)</h4>
+      <p>You may edit your answers during the first 30 days of each 6-month window:</p>
+      <table>
+        <thead><tr><th>Window</th><th>Period</th><th>Edit Allowed Until</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Window 1</td><td>Jan 1 – Jun 30</td><td>Jan 30</td><td><span id="win1Status" class="badge badge-red">Closed</span></td></tr>
+          <tr><td>Window 2</td><td>Jul 1 – Dec 31</td><td>Jul 30</td><td><span id="win2Status" class="badge badge-red">Closed</span></td></tr>
+        </tbody>
+      </table>
+
+      <h4 style="margin-top:25px;">Urgent Edit Request (anytime)</h4>
+      <p>For urgent reasons (surgery, major life change, etc.) you may request Admin approval to edit a specific question immediately.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category ID:</label>
+          <input type="number" id="urgentCat" placeholder="e.g. 1">
+        </div>
+        <div class="form-group">
+          <label>Question ID:</label>
+          <input type="number" id="urgentQ" placeholder="e.g. 21">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reason (few lines to convince Admin):</label>
+        <textarea id="urgentReason" rows="3" placeholder="Explain briefly..."></textarea>
+      </div>
+      <button class="btn-orange" style="margin-top:10px;" onclick="submitUrgentEdit()">Send Urgent Edit Request</button>
+      <div id="urgentMsg" class="badge badge-green hidden">Request sent to Admin</div>
+
+      <h4 style="margin-top:25px;">My Urgent Edit Requests</h4>
+      <table>
+        <thead><tr><th>Category</th><th>Question</th><th>Reason</th><th>Status</th></tr></thead>
+        <tbody id="myEditRequestsBody"><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = '';
+  const token = localStorage.getItem('token') || '';
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+
+  function switchTab(el) {
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    const target = el.dataset.target;
+    ['item1','item2','item3','item4','item5','item6','item7'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(target).classList.remove('hidden');
+  }
+
+  async function loadProfile() {
+    const res = await fetch('/api/users/profile', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById('userName').innerText = (data.full_name || '') + ' ' + (data.family_name || '');
+    document.getElementById('virtualCode').innerText = data.virtual_code || 'XXXX XXXX XX';
+    document.getElementById('profileVirtualId').value = data.virtual_code || '';
+    document.getElementById('profileGender').value = data.gender || '';
+    document.getElementById('profileCountry').value = data.country || '';
+    document.getElementById('profileCity').value = data.city || '';
+    if (data.face_photo_url) document.getElementById('facePhotoUrl').value = data.face_photo_url;
+    if (data.body_photo_url) document.getElementById('bodyPhotoUrl').value = data.body_photo_url;
+    if (data.passport_url) document.getElementById('passportUrl').value = data.passport_url;
+
+    // Lock notice in Item 2
+    if (data.datasheet_locked) {
+      document.getElementById('formLockNotice').classList.remove('hidden');
+    } else {
+      document.getElementById('formLockNotice').classList.add('hidden');
+    }
+  }
+
+  async function savePhoto(type, url) {
+    const res = await fetch('/api/users/upload-photo', {
+      method: 'POST', headers, body: JSON.stringify({ photo_type: type, photo_url: url })
+    });
+    if (res.ok) {
+      const msg = document.getElementById('photoMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
+    }
+  }
+
+  function openFeatureForm() {
+    window.location.href = '/features-form';
+  }
+
+  async function loadMessages() {
+    const res = await fetch('/api/users/messages', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    const box = document.getElementById('messagesBox');
+    if (!data.length) { box.innerHTML = '<p>No messages from Admin.</p>'; return; }
+    let html = '';
+    data.forEach(m => {
+      const urgent = m.priority === 'urgent' ? '<div class="blink-red">⚠️ URGENT UPDATE</div>' : '';
+      html += '<div class="card" style="background:#fffdf7;">' + urgent;
+      html += '<h4>' + (m.subject || 'Update') + '</h4>';
+      html += '<p>' + (m.body || '') + '</p>';
+      if (!m.agreed) {
+        html += '<button class="btn-green" onclick="agreeMessage(' + m.id + ')">I Agree & Follow the Regulations</button>';
+      } else {
+        html += '<span class="badge badge-green">✅ Agreed</span>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  async function agreeMessage(messageId) {
+    const res = await fetch('/api/users/messages/' + messageId + '/agree', { method: 'POST', headers });
+    if (res.ok) {
+      loadMessages();
+      loadProfile();
+    }
+  }
+
+  async function loadPurchases() {
+    const res = await fetch('/api/users/purchases', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    const tbody = document.getElementById('purchasesBody');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="5">No purchases yet.</td></tr>'; return; }
+    let html = '';
+    data.forEach(p => {
+      const daysLeft = p.expires_at ? Math.ceil((new Date(p.expires_at) - Date.now()) / (1000*60*60*24)) : '-';
+      html += '<tr><td>' + new Date(p.created_at).toLocaleDateString() + '</td><td>' + p.purchase_type + '</td><td>' + p.seller_code + '</td><td>' + daysLeft + '</td><td><button>Open</button></td></tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  async function loadWhoBought() {
+    const res = await fetch('/api/users/who-bought-me', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    const tbody = document.getElementById('whoBoughtBody');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="4">No buyers yet.</td></tr>'; return; }
+    let html = '';
+    data.forEach(b => {
+      html += '<tr><td>' + new Date(b.created_at).toLocaleDateString() + '</td><td>' + b.buyer_code + '</td><td>' + b.purchase_type + '</td><td>' + b.status + '</td></tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  async function loadEditRequests() {
+    const res = await fetch('/api/users/edit-requests', { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    const tbody = document.getElementById('myEditRequestsBody');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="4">No requests yet.</td></tr>'; return; }
+    let html = '';
+    data.forEach(r => {
+      html += '<tr><td>' + r.category_id + '</td><td>' + r.question_id + '</td><td>' + r.reason + '</td><td>' + r.status + '</td></tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  async function submitUrgentEdit() {
+    const category_id = document.getElementById('urgentCat').value;
+    const question_id = document.getElementById('urgentQ').value;
+    const reason = document.getElementById('urgentReason').value;
+    if (!category_id || !question_id || !reason) { alert('Fill all fields.'); return; }
+    const res = await fetch('/api/users/edit-request', {
+      method: 'POST', headers, body: JSON.stringify({ category_id, question_id, reason })
+    });
+    if (res.ok) {
+      document.getElementById('urgentMsg').classList.remove('hidden');
+      document.getElementById('urgentCat').value = '';
+      document.getElementById('urgentQ').value = '';
+      document.getElementById('urgentReason').value = '';
+      loadEditRequests();
+    } else alert('Error submitting request.');
+  }
+
+  function sendOTP(type) { alert('OTP sending to ' + type + ' will be activated soon.'); }
+  function submitCountryChange() { alert('Country change request will be submitted to Admin soon.'); }
+
+  // Load on start
+  loadProfile();
+  loadMessages();
+  loadPurchases();
+  loadWhoBought();
+  loadEditRequests();
+</script>
+</body>
+</html>
