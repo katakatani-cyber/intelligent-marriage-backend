@@ -5,7 +5,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json()); app.use('/api/users', require('./routes/users'));
 
 // ==========================================
 // 1. PUBLIC HOMEPAGE (placeholder for now)
