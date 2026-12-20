@@ -5,7 +5,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json()); app.use('/api/users', require('./routes/users')); app.use('/api/forms', require('./routes/forms'));
+app.use(express.json()); app.use('/api/users', require('./routes/users')); app.use('/api/forms', require('./routes/forms'));app.use('/api/matching', require('./routes/matching'));
 const path = require('path');
 app.get('/features-form', (req, res) => {
     res.sendFile(path.join(__dirname, 'routes', 'views', 'features-form.html'));
