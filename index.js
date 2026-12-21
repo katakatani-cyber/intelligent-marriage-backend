@@ -666,7 +666,10 @@ app.post('/api/admin/messages', async (req, res) => {
         await pool.query(
             'INSERT INTO admin_messages (message_type, priority, subject, body, is_sent, sent_at) VALUES ($1, $2, $3, $4, $5, $6)',
             [message_type, priority, subject, body, is_sent, sent_at]
-        );
+        ); const messagesModule = require('./routes/messages');
+if (priority === 'urgent' || message_type === 'rules') {
+    await messagesModule.lockAllUsersOnUrgent(message_type, priority);
+}
         res.status(201).json({ message: "Created" });
     } catch (err) { console.error(err); res.status(500).json({ error: "Failed" }); }
 });
