@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>API Test - Intelligent Marriage</title>
+<style>
+  body { font-family: sans-serif; padding: 20px; background: #f4f7f6; }
+  h1 { color: #2c3e50; }
+  .box { background: #fff; padding: 15px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 15px; }
+  input, button { padding: 8px; margin: 5px; }
+  pre { background: #1a252f; color: #1abc9c; padding: 15px; border-radius: 6px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>🔧 API Test Page (Day 9)</h1>
+
+<div class="box">
+  <h3>1. Register Test User</h3>
+  <input id="reg_email" placeholder="email" value="testuser1@example.com">
+  <input id="reg_pass" placeholder="password" value="Test12345">
+  <select id="reg_gender"><option value="male">Male</option><option value="female">Female</option></select>
+  <input id="reg_name" placeholder="Full Name" value="Test User">
+  <button onclick="registerUser()">Register</button>
+</div>
+
+<div class="box">
+  <h3>2. Login</h3>
+  <input id="login_email" placeholder="email" value="testuser1@example.com">
+  <input id="login_pass" placeholder="password" value="Test12345">
+  <button onclick="loginUser()">Login & Save Token</button>
+  <div id="tokenStatus"></div>
+</div>
+
+<div class="box">
+  <h3>3. Test Authenticated APIs</h3>
+  <button onclick="getProfile()">GET /api/users/profile</button>
+  <button onclick="getQuestions()">GET /api/forms/questions</button>
+  <button onclick="saveTestAnswer()">POST /api/forms/save-answers (sample)</button>
+  <button onclick="getMessages()">GET /api/messages/my-messages</button>
+  <button onclick="getPendingCount()">GET /api/messages/pending-count</button>
+  <button onclick="calculateMatches()">POST /api/matching/calculate</button>
+  <button onclick="getCounts()">GET /api/matching/counts</button>
+  <button onclick="getPurchases()">GET /api/payments/my-purchases</button>
+</div>
+
+<div class="box">
+  <h3>Output:</h3>
+  <pre id="output">Waiting...</pre>
+</div>
+
+<script>
+  let token = localStorage.getItem('token') || '';
+  document.getElementById('tokenStatus').innerText = token ? 'Token loaded ✅' : 'No token yet';
+
+  function show(data) {
+    document.getElementById('output').innerText = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  }
+
+  async function registerUser() {
+    const res = await fetch('/api/users/register', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('reg_email').value,
+        password: document.getElementById('reg_pass').value,
+        gender: document.getElementById('reg_gender').value,
+        full_name: document.getElementById('reg_name').value,
+        date_of_birth: '1990-01-01',
+        country: 'Test Country',
+        city: 'Test City'
+      })
+    });
+    show(await res.json());
+  }
+
+  async function loginUser() {
+    const res = await fetch('/api/users/login', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('login_email').value,
+        password: document.getElementById('login_pass').value
+      })
+    });
+    const data = await res.json();
+    if(data.token) {
+      localStorage.setItem('token', data.token);
+      token = data.token;
+      document.getElementById('tokenStatus').innerText = 'Token saved ✅';
+    }
+    show(data);
+  }
+
+  async function authGet(url) {
+    const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+    show(await res.json());
+  }
+
+  function getProfile() { authGet('/api/users/profile'); }
+  function getQuestions() { authGet('/api/forms/questions'); }
+  function getMessages() { authGet('/api/messages/my-messages'); }
+  function getPendingCount() { authGet('/api/messages/pending-count'); }
+  function getCounts() { authGet('/api/matching/counts'); }
+  function getPurchases() { authGet('/api/payments/my-purchases'); }
+
+  async function saveTestAnswer() {
+    const qres = await fetch('/api/forms/questions', { headers: { 'Authorization': 'Bearer ' + token } });
+    const qdata = await qres.json();
+    if(!qdata.questions || !qdata.questions.length) { show('No questions found'); return; }
+    const first = qdata.questions[0];
+    const res = await fetch('/api/forms/save-answers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ answers: [{
+        feature_id: first.id, category_id: first.category_id,
+        question_num: first.question_num, selected_option: first.answers.split(',')[0].trim(),
+        selected_option_index: 1
+      }]})
+    });
+    show(await res.json());
+  }
+
+  async function calculateMatches() {
+    const res = await fetch('/api/matching/calculate', {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+    });
+    show(await res.json());
+  }
+</script>
+</body>
+</html>
