@@ -9,8 +9,13 @@ app.use(express.json()); app.use('/api/users', require('./routes/users')); app.u
 const path = require('path'); app.use('/api/payments', require('./routes/payments'));app.use('/api/messages', require('./routes/messages'));
 app.get('/features-form', (req, res) => {
     res.sendFile(path.join(__dirname, 'routes', 'views', 'features-form.html'));
-}); app.get('/test-api', (req, res) => {
+}); app.get('/test-api', (req, res) => { 
     res.sendFile(path.join(__dirname, 'routes', 'views', 'test-api.html'));
+}); app.get('/login', (req, res) => {
+    res.sendFile(path.join(__dirname, 'routes', 'views', 'login.html'));
+});
+app.get('/user-dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'routes', 'views', 'user-dashboard.html'));
 });
 
 // ==========================================
