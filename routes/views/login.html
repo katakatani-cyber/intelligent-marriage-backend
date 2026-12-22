@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Marriage - Sign Up / Login</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+  .container { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.1); overflow: hidden; }
+  .header { background: #fff; border-bottom: 2px solid #333; padding: 15px; text-align: center; }
+  .header h1 { margin: 0; font-size: 26px; }
+  .name-intelligent { color: #f48fb1; }
+  .name-marriage { color: #4fc3f7; }
+  .tabs { display: flex; }
+  .tab-btn { flex: 1; padding: 14px; text-align: center; font-weight: bold; cursor: pointer; border: none; font-size: 15px; border-bottom: 2px solid transparent; }
+  .tab-women { background-color: #c6e0b4; }
+  .tab-men { background-color: #bdd7ee; }
+  .tab-active { border-bottom: 3px solid #333; }
+  .panel { padding: 25px; display: none; }
+  .panel.active { display: block; }
+  .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+  label { font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+  input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+  button.submit { background: #3498db; color: #fff; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; font-size: 15px; }
+  button.submit:hover { opacity: 0.9; }
+  .msg { text-align: center; font-weight: bold; margin-top: 10px; }
+  .error { color: #e74c3c; }
+  .success { color: #2ecc71; }
+  .banner { background: #ffe4e1; padding: 30px 20px; text-align: center; border-bottom: 2px solid #ccc; }
+  .banner h2 { margin: 0; color: #c2185b; font-style: italic; font-family: Georgia, serif; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><span class="name-intelligent">Intelligent</span> <span class="name-marriage">Marriage</span></h1>
+  </div>
+
+  <div class="banner">
+    <h2>Common Minds, Connected Hearts.</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn tab-women tab-active" onclick="showTab('signup-women', this)">Sign up / Log in for Women</button>
+    <button class="tab-btn tab-men" onclick="showTab('signup-men', this)">Sign up / Log in for Men</button>
+  </div>
+
+  <!-- WOMEN SIGNUP -->
+  <div id="signup-women" class="panel active">
+    <h3>Create a Woman Account (18+)</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Email:</label><input type="email" id="w_email"></div>
+      <div class="form-group"><label>Password:</label><input type="password" id="w_pass"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name (as passport):</label><input type="text" id="w_fname"></div>
+      <div class="form-group"><label>Family Name (as passport):</label><input type="text" id="w_lname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date of Birth:</label><input type="date" id="w_dob"></div>
+      <div class="form-group"><label>Country:</label><input type="text" id="w_country"></div>
+      <div class="form-group"><label>City:</label><input type="text" id="w_city"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Mobile:</label><input type="text" id="w_mobile"></div>
+      <div class="form-group"><label>WhatsApp:</label><input type="text" id="w_whatsapp"></div>
+    </div>
+    <button class="submit" onclick="register('female')">Sign Up as Woman</button>
+    <div class="msg" id="w_msg"></div>
+  </div>
+
+  <!-- MEN SIGNUP -->
+  <div id="signup-men" class="panel">
+    <h3>Create a Man Account (18+)</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Email:</label><input type="email" id="m_email"></div>
+      <div class="form-group"><label>Password:</label><input type="password" id="m_pass"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name (as passport):</label><input type="text" id="m_fname"></div>
+      <div class="form-group"><label>Family Name (as passport):</label><input type="text" id="m_lname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date of Birth:</label><input type="date" id="m_dob"></div>
+      <div class="form-group"><label>Country:</label><input type="text" id="m_country"></div>
+      <div class="form-group"><label>City:</label><input type="text" id="m_city"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Mobile:</label><input type="text" id="m_mobile"></div>
+      <div class="form-group"><label>WhatsApp:</label><input type="text" id="m_whatsapp"></div>
+    </div>
+    <button class="submit" onclick="register('male')">Sign Up as Man</button>
+    <div class="msg" id="m_msg"></div>
+  </div>
+
+  <hr style="margin: 0; border: 1px solid #eee;">
+
+  <!-- LOGIN -->
+  <div class="panel active" style="border-top: 2px solid #eee;">
+    <h3>Already have an account? Log In</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Email:</label><input type="email" id="login_email"></div>
+      <div class="form-group"><label>Password:</label><input type="password" id="login_pass"></div>
+    </div>
+    <button class="submit" onclick="login()">Log In</button>
+    <div class="msg" id="login_msg"></div>
+  </div>
+</div>
+
+<script>
+  function showTab(panelId, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+    btn.classList.add('tab-active');
+    document.getElementById('signup-women').classList.remove('active');
+    document.getElementById('signup-men').classList.remove('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  async function register(gender) {
+    const prefix = gender === 'female' ? 'w' : 'm';
+    const msgEl = document.getElementById(prefix + '_msg');
+    msgEl.className = 'msg';
+    msgEl.innerText = 'Creating account...';
+
+    const body = {
+      email: document.getElementById(prefix + '_email').value,
+      password: document.getElementById(prefix + '_pass').value,
+      gender: gender,
+      full_name: document.getElementById(prefix + '_fname').value,
+      family_name: document.getElementById(prefix + '_lname').value,
+      date_of_birth: document.getElementById(prefix + '_dob').value,
+      country: document.getElementById(prefix + '_country').value,
+      city: document.getElementById(prefix + '_city').value,
+      mobile: document.getElementById(prefix + '_mobile').value,
+      whatsapp: document.getElementById(prefix + '_whatsapp').value
+    };
+
+    const res = await fetch('/api/users/register', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      msgEl.className = 'msg success';
+      msgEl.innerText = '✅ Account created! Your Virtual Code: ' + data.user.virtual_code + '. Please log in below.';
+    } else {
+      msgEl.className = 'msg error';
+      msgEl.innerText = '⚠️ ' + (data.error || 'Registration failed.');
+    }
+  }
+
+  async function login() {
+    const msgEl = document.getElementById('login_msg');
+    msgEl.className = 'msg';
+    msgEl.innerText = 'Logging in...';
+
+    const res = await fetch('/api/users/login', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('login_email').value,
+        password: document.getElementById('login_pass').value
+      })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.token) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('virtual_code', data.user.virtual_code);
+      msgEl.className = 'msg success';
+      msgEl.innerText = '✅ Login successful! Redirecting to your dashboard...';
+      setTimeout(() => { window.location.href = '/user-dashboard'; }, 1200);
+    } else {
+      msgEl.className = 'msg error';
+      msgEl.innerText = '⚠️ ' + (data.error || 'Invalid credentials.');
+    }
+  }
+</script>
+</body>
+</html>
