@@ -124,7 +124,7 @@ app.get('/admin', (req, res) => {
                     <div class="music-player" id="music-player">
                         <p style="color: #e91e63; font-weight: bold; margin-bottom: 5px;">🎵 Romantic Atmosphere 🎵</p>
                         <audio id="bg-music" controls loop>
-                            <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_7a2a2e1e6a.mp3" type="audio/mpeg">
+                            <source src="/Midnightblue.mp3" type="audio/mpeg">
                         </audio>
                     </div>
 
