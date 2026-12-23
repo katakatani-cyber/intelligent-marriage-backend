@@ -122,7 +122,8 @@ app.get('/admin', (req, res) => {
                     <button class="main-nav-btn" id="nav-rules-btn" onclick="showMainSection('rules')">⚖️ Rules</button>
                     <button class="main-nav-btn btn-messages" id="nav-messages-btn" onclick="showMainSection('messages')">📢 Messages</button>
                     <button class="main-nav-btn btn-requests" id="nav-requests-btn" onclick="showMainSection('requests')">📝 Edit Requests</button>
-                </div>
+               <button class="main-nav-btn" id="nav-users-btn" onclick="showMainSection('users')">👥 Users</button>
+<button class="main-nav-btn" id="nav-passports-btn" onclick="showMainSection('passports')">🛂 Passports</button> </div>
 
                 <!-- CATEGORIES -->
                 <div id="section-categories">
