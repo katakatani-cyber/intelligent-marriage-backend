@@ -288,7 +288,27 @@ app.get('/admin', (req, res) => {
                 </div>
 
             </div>
-        </div>
+        </div> <!-- USERS SECTION -->
+<div id="section-users" class="hidden">
+    <div class="table-section">
+        <h2>👥 All Users <span id="freeAccessCounter" style="font-size:14px;color:#666;"></span></h2>
+        <table>
+            <thead><tr><th>ID</th><th>Email</th><th>Virtual Code</th><th>Name</th><th>Gender</th><th>Passport</th><th>Free Access</th></tr></thead>
+            <tbody id="users-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PASSPORTS SECTION -->
+<div id="section-passports" class="hidden">
+    <div class="table-section">
+        <h2>🛂 Passport Verification Queue</h2>
+        <table>
+            <thead><tr><th>ID</th><th>Virtual Code</th><th>Name</th><th>DOB</th><th>Gender</th><th>Passport URL</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="passports-body"></tbody>
+        </table>
+    </div>
+</div>
 
         <script>
             let currentCategory = 1;
