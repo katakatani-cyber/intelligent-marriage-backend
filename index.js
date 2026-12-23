@@ -607,7 +607,77 @@ if(section === 'passports') loadPassports();
                     } catch (err) {
             tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load. There is a hidden character in one of the answers.</td></tr>';
         }
-    }
+    } // ---------- USERS (Day 10) ----------
+async function loadUsers() {
+    const res = await fetch('/api/admin-users/users', { headers: { 'x-admin-password': document.getElementById('admin-password').value } });
+    if(!res.ok) return;
+    const data = await res.json();
+    document.getElementById('freeAccessCounter').innerText = `(Free access: ${data.free_access_count} / ${data.free_access_limit})`;
+    let html = '';
+    data.users.forEach(u => {
+        const free = u.free_access ? '✅' : '—';
+        const freeBtn = u.free_access
+            ? `<button class="btn-reject" onclick="toggleFreeAccess(${u.id}, false)">Revoke</button>`
+            : `<button class="btn-approve" onclick="toggleFreeAccess(${u.id}, true)">🎁 Grant</button>`;
+        html += '<tr>';
+        html += '<td>' + u.id + '</td>';
+        html += '<td>' + u.email + '</td>';
+        html += '<td>' + (u.virtual_code || '') + '</td>';
+        html += '<td>' + (u.full_name || '') + ' ' + (u.family_name || '') + '</td>';
+        html += '<td>' + u.gender + '</td>';
+        html += '<td>' + (u.passport_status || 'pending') + '</td>';
+        html += '<td>' + free + '</td>';
+        html += '<td>' + freeBtn + '</td>';
+        html += '</tr>';
+    });
+    document.getElementById('users-body').innerHTML = html || '<tr><td colspan="7" style="text-align:center;">No users yet.</td></tr>';
+}
+
+async function toggleFreeAccess(id, enable) {
+    const res = await fetch('/api/admin-users/users/' + id + '/free-access', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-admin-password': document.getElementById('admin-password').value},
+        body: JSON.stringify({ enable })
+    });
+    const data = await res.json();
+    if(!res.ok) alert(data.error || 'Error');
+    loadUsers();
+}
+
+// ---------- PASSPORTS ----------
+async function loadPassports() {
+    const res = await fetch('/api/admin-users/passports', { headers: { 'x-admin-password': document.getElementById('admin-password').value } });
+    if(!res.ok) return;
+    const data = await res.json();
+    let html = '';
+    data.forEach(u => {
+        let statusBadge = u.passport_status || 'pending';
+        let actionBtns = '';
+        if(u.passport_status !== 'approved') actionBtns += `<button class="btn-approve" onclick="reviewPassport(${u.id}, 'approved')">✅ Approve</button> `;
+        if(u.passport_status !== 'rejected') actionBtns += `<button class="btn-reject" onclick="reviewPassport(${u.id}, 'rejected')">❌ Reject</button>`;
+        html += '<tr>';
+        html += '<td>' + u.id + '</td>';
+        html += '<td>' + (u.virtual_code || '') + '</td>';
+        html += '<td>' + (u.full_name || '') + ' ' + (u.family_name || '') + '</td>';
+        html += '<td>' + (u.date_of_birth || '') + '</td>';
+        html += '<td>' + u.gender + '</td>';
+        html += '<td><a href="' + u.passport_url + '" target="_blank">View Passport</a></td>';
+        html += '<td>' + statusBadge + '</td>';
+        html += '<td>' + actionBtns + '</td>';
+        html += '</tr>';
+    });
+    document.getElementById('passports-body').innerHTML = html || '<tr><td colspan="8" style="text-align:center;">No passports uploaded yet.</td></tr>';
+}
+
+async function reviewPassport(id, status) {
+    const res = await fetch('/api/admin-users/passports/' + id + '/review', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-admin-password': document.getElementById('admin-password').value},
+        body: JSON.stringify({ status })
+    });
+    if(!res.ok) alert('Error reviewing passport.');
+    loadPassports();
+}
     </script>
     </body>
     </html>
