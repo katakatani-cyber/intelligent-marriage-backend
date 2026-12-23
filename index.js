@@ -331,7 +331,7 @@ app.get('/admin', (req, res) => {
             }
 
             function showMainSection(section) {
-                const sections = ['categories','reorder','rules','messages','requests'];
+                const sections = ['categories','reorder','rules','messages','requests','users','passports'];
                 sections.forEach(s => {
                     document.getElementById('section-' + s).classList.add('hidden');
                     const btn = document.getElementById('nav-' + s + '-btn');
@@ -342,7 +342,8 @@ app.get('/admin', (req, res) => {
                 if(btn) btn.classList.add('active');
 
                 if(section === 'messages') loadMessages();
-                if(section === 'requests') loadEditRequests();
+                if(section === 'requests') loadEditRequests(); if(section === 'users') loadUsers();
+if(section === 'passports') loadPassports();
             }
 
             // ---------- MESSAGES ----------
