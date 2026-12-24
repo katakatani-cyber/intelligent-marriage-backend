@@ -652,8 +652,8 @@ async function loadPassports() {
     data.forEach(u => {
         let statusBadge = u.passport_status || 'pending';
         let actionBtns = '';
-      if(u.passport_status !== 'approved') actionBtns += '<button class="btn-approve" onclick="reviewPassport(' + u.id + ', \\"approved\\")">✅ Approve</button> ';
-if(u.passport_status !== 'rejected') actionBtns += '<button class="btn-reject" onclick="reviewPassport(' + u.id + ', \\"rejected\\")">❌ Reject</button>';
+     if(u.passport_status !== 'approved') actionBtns += '<button class="btn-approve" onclick="reviewPassport(' + u.id + ', &quot;approved&quot;)">✅ Approve</button> ';
+if(u.passport_status !== 'rejected') actionBtns += '<button class="btn-reject" onclick="reviewPassport(' + u.id + ', &quot;rejected&quot;)">❌ Reject</button>';\")">❌ Reject</button>';
         html += '<tr>';
         html += '<td>' + u.id + '</td>';
         html += '<td>' + (u.virtual_code || '') + '</td>';
