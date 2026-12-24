@@ -611,7 +611,8 @@ if(section === 'passports') loadPassports();
 async function loadUsers() {
     const res = await fetch('/api/admin-users/users', { headers: { 'x-admin-password': document.getElementById('admin-password').value } });
     if(!res.ok) return;
-    const data = await res.json();freeAccessCounter').innerText
+  const data = await res.json();
+document.getElementById('freeAccessCounter').innerText = '(Free access: ' + data.free_access_count + ' / ' + data.free_access_limit + ')';
     let html = '';
     data.users.forEach(u => {
         const free = u.free_access ? '✅' : '—';
