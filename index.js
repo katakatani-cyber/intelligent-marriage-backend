@@ -616,8 +616,8 @@ async function loadUsers() {
     data.users.forEach(u => {
         const free = u.free_access ? '✅' : '—';
         const freeBtn = u.free_access
-            ? `<button class="btn-reject" onclick="toggleFreeAccess(${u.id}, false)">Revoke</button>`
-            : `<button class="btn-approve" onclick="toggleFreeAccess(${u.id}, true)">🎁 Grant</button>`;
+    ? '<button class="btn-reject" onclick="toggleFreeAccess(' + u.id + ', false)">Revoke</button>'
+    : '<button class="btn-approve" onclick="toggleFreeAccess(' + u.id + ', true)">🎁 Grant</button>';
         html += '<tr>';
         html += '<td>' + u.id + '</td>';
         html += '<td>' + u.email + '</td>';
