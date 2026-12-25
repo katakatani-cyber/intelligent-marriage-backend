@@ -45,7 +45,7 @@ router.post('/calculate', authenticateToken, async (req, res) => {
         const candidates = await pool.query(
             `SELECT id, gender, virtual_code, country, city, face_photo_url, body_photo_url, datasheet_locked, is_blocked
              FROM users
-             WHERE id != $1 AND gender != $2 AND is_blocked = FALSE AND datasheet_locked = FALSE`,
+             WHERE id != $1 AND gender != $2 AND is_blocked = FALSE AND datasheet_locked = FALSE AND passport_status = 'approved'`,
             [userId, myGender]
         );
 
