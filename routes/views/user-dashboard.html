@@ -349,7 +349,29 @@
   loadMessages();
   loadPurchases();
   loadWhoBought();
-  loadEditRequests();
+  loadEditRequests();   async function uploadPassportFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('passportStatusMsg');
+    statusEl.innerText = 'Uploading passport...';
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const dataUrl = e.target.result;
+      const res = await fetch('/api/users/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ photo_type: 'passport', photo_url: dataUrl })
+      });
+      if (res.ok) {
+        statusEl.innerText = '✅ Passport uploaded. Waiting for Admin approval.';
+        statusEl.style.color = '#2ecc71';
+      } else {
+        statusEl.innerText = '❌ Upload failed. Try a smaller image.';
+        statusEl.style.color = '#e74c3c';
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 </script>
 </body>
 </html>
