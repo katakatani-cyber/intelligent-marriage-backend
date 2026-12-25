@@ -174,11 +174,11 @@ router.get('/profile', authenticateToken, async (req, res) => {
 router.put('/profile', authenticateToken, async (req, res) => {
     try {
         const { full_name, family_name, country, city, mobile, whatsapp, language } = req.body;
-        await pool.query(
-            `UPDATE users SET full_name=$1, family_name=$2, country=$3, city=$4, mobile=$5, whatsapp=$6 
-             WHERE id=$7`,
-            [full_name, family_name, country, city, mobile, whatsapp, req.user.id]
-        );
+       await pool.query(
+    `UPDATE users SET full_name=$1, family_name=$2, country=$3, city=$4, mobile=$5, whatsapp=$6, language=$7 
+     WHERE id=$8`,
+    [full_name, family_name, country, city, mobile, whatsapp, req.body.language || null, req.user.id]
+);
         res.json({ message: 'Profile updated.' });
     } catch (err) {
         console.error(err.message);
