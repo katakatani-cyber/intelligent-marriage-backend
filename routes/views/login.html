@@ -152,7 +152,7 @@
       country: document.getElementById(prefix + '_country').value,
       city: document.getElementById(prefix + '_city').value,
       mobile: document.getElementById(prefix + '_mobile').value,
-      whatsapp: document.getElementById(prefix + '_whatsapp').value
+      whatsapp: document.getElementById(prefix + '_whatsapp').value, language: document.getElementById(prefix + '_language').value
     };
 
     const res = await fetch('/api/users/register', {
