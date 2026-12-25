@@ -94,9 +94,13 @@
           <input type="text" id="bodyPhotoUrl" placeholder="Paste Body Photo URL" onchange="savePhoto('body', this.value)">
         </div>
         <div class="form-group" style="align-items:center;">
-          <div class="photo-circle">Passport</div>
-          <input type="text" id="passportUrl" placeholder="Paste Passport Image URL" onchange="savePhoto('passport', this.value)">
-        </div>
+    <div class="photo-circle">Passport</div>
+    <input type="file" id="passportFile" accept="image/*" onchange="uploadPassportFile(this)" style="margin-bottom:8px;">
+    <div id="passportStatusMsg" style="font-size:12px;color:#888;"></div>
+    <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">
+        To verify your real name, date of birth, and gender, please upload a clear copy of your passport. Your datasheet will be hidden from buyers until Admin approves it.
+    </p>
+</div>
       </div>
       <div id="photoMsg" class="badge badge-green hidden">Photo updated</div>
     </div>
