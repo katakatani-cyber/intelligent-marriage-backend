@@ -124,7 +124,7 @@
   </div>
 
 <script>
-  async function loadFilterOptions() {
+   async function loadFilterOptions() {
     try {
       const langRes = await fetch('/api/filters/languages');
       const langs = await langRes.json();
@@ -135,6 +135,22 @@
       const countries = await countryRes.json();
       const countrySel = document.getElementById('filterCountry');
       countries.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; countrySel.appendChild(o); });
+
+      // When country changes, load cities for that country
+      countrySel.addEventListener('change', async () => {
+        const citySel = document.getElementById('filterCity');
+        citySel.innerHTML = '<option value="">All Cities</option>';
+        if (!countrySel.value) return;
+        try {
+          const cityRes = await fetch('/api/filters/cities?country=' + encodeURIComponent(countrySel.value));
+          const cities = await cityRes.json();
+          cities.forEach(c => {
+            const o = document.createElement('option');
+            o.value = c; o.textContent = c;
+            citySel.appendChild(o);
+          });
+        } catch(e) { console.log('City load error:', e); }
+      });
     } catch(e) { console.log('Filter load error:', e); }
   }
   loadFilterOptions();
