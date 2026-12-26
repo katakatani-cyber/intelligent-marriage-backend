@@ -34,6 +34,26 @@ router.get('/countries', (req, res) => {
         'Australia', 'New Zealand', 'Brazil', 'Argentina', 'Mexico',
         'Other'
     ]);
+}); // ==========================================
+// 4. CITIES FOR A GIVEN COUNTRY (from real users)
+// ==========================================
+router.get('/cities', async (req, res) => {
+    try {
+        const { country } = req.query;
+        if (!country) return res.json([]);
+
+        const result = await pool.query(
+            `SELECT DISTINCT city FROM users
+             WHERE country = $1 AND city IS NOT NULL AND city != ''
+             AND passport_status = 'approved'
+             ORDER BY city ASC`,
+            [country]
+        );
+        res.json(result.rows.map(r => r.city));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to load cities.' });
+    }
 });
 
 // ==========================================
