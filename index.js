@@ -22,7 +22,7 @@ app.get('/user-dashboard', (req, res) => {
 // 1. PUBLIC HOMEPAGE (placeholder for now)
 // ==========================================
 app.get('/', (req, res) => {
-    res.send(`<h1>Intelligent Marriage</h1><h2>Common Minds, Connected Hearts.</h2><p>🚧 Under Construction 🚧</p>`);
+    res.sendFile(path.join(__dirname, 'routes', 'views', 'homepage.html'));
 });
 
 // ==========================================
