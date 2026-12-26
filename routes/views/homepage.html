@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Marriage</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+  .container { max-width: 1200px; margin: 0 auto; background: white; border: 1px solid #ccc; box-shadow: 0 0 20px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+  .header { background: #fff; border-bottom: 2px solid #333; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; }
+  .logo-area { display: flex; flex-direction: column; align-items: center; width: 120px; }
+  .logo-brains { display: flex; gap: 2px; }
+  .brain-shape { width: 35px; height: 45px; border-radius: 15px 15px 8px 8px; display: flex; justify-content: center; align-items: center; }
+  .brain-pink { background: #f8bbd0; border: 1px solid #e91e63; }
+  .brain-blue { background: #80deea; border: 1px solid #00bcd4; }
+  .question-marks { font-size: 10px; color: #333; font-weight: bold; letter-spacing: -1px; }
+  .logo-mi { font-weight: bold; font-size: 16px; margin-top: -5px; z-index: 2; }
+  .text-m { color: #e91e63; } .text-i { color: #00bcd4; }
+  .main-title-area { text-align: center; flex: 1; }
+  .platform-name { font-size: 26px; font-weight: bold; }
+  .name-intelligent { color: #f48fb1; } .name-marriage { color: #4fc3f7; }
+  .auth-tabs { display: flex; background: #eee; border-bottom: 1px solid #ccc; }
+  .tab-btn { flex: 1; padding: 15px; text-align: center; font-weight: bold; cursor: pointer; border: none; font-size: 16px; border-bottom: 2px solid transparent; }
+  .tab-women { background-color: #c6e0b4; border-bottom-color: #333; }
+  .tab-men { background-color: #bdd7ee; border-bottom-color: #333; }
+  .filters { display: flex; padding: 15px; background: #fff; border-bottom: 1px solid #ccc; gap: 15px; flex-wrap: wrap; }
+  .filter-group { flex: 1; min-width: 200px; display: flex; align-items: center; border: 1px solid #333; padding: 5px 10px; border-radius: 4px; }
+  .filter-group label { font-size: 13px; font-weight: bold; margin-right: 10px; white-space: nowrap; }
+  .filter-group select { flex: 1; padding: 5px; border: none; outline: none; background: transparent; font-size: 13px; }
+  .animated-banner { position: relative; height: 180px; background: #ffe4e1; overflow: hidden; display: flex; justify-content: center; align-items: center; border-bottom: 2px solid #ccc; }
+  .brain { position: absolute; font-size: 40px; z-index: 10; animation: pulse 2s infinite; }
+  .brain-left { left: 5%; } .brain-right { right: 5%; }
+  .orbit { position: absolute; border-radius: 50%; border: 2px dashed rgba(233, 30, 99, 0.3); }
+  .orbit-1 { width: 300px; height: 120px; } .orbit-2 { width: 600px; height: 150px; }
+  .heart { position: absolute; font-size: 18px; color: #e91e63; z-index: 5; }
+  .heart-ltr-1 { animation: moveLTR 4s linear infinite; }
+  .heart-ltr-2 { animation: moveLTR 5s linear infinite; animation-delay: 1s; }
+  .heart-ltr-3 { animation: moveLTR 4.5s linear infinite; animation-delay: 2.5s; }
+  .heart-rtl-1 { animation: moveRTL 4.2s linear infinite; animation-delay: 0.5s; }
+  .heart-rtl-2 { animation: moveRTL 5.2s linear infinite; animation-delay: 1.5s; }
+  .heart-rtl-3 { animation: moveRTL 4.8s linear infinite; animation-delay: 3s; }
+  .banner-text { color: #c2185b; font-size: 24px; font-weight: bold; z-index: 10; text-align: center; font-family: 'Georgia', serif; font-style: italic; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes moveLTR { 0% { left: 10%; top: 50%; opacity: 0; } 10% { opacity: 1; } 50% { left: 50%; top: 25%; } 90% { opacity: 1; } 100% { left: 88%; top: 50%; opacity: 0; } }
+  @keyframes moveRTL { 0% { right: 10%; top: 50%; opacity: 0; } 10% { opacity: 1; } 50% { right: 50%; top: 75%; } 90% { opacity: 1; } 100% { right: 88%; top: 50%; opacity: 0; } }
+  .grid { display: flex; border-bottom: 1px solid #333; }
+  .col { flex: 1; border-right: 1px solid #333; }
+  .col:last-child { border-right: none; }
+  .col-header { padding: 15px 10px; text-align: center; font-weight: bold; font-size: 13px; color: #333; }
+  .col-red { background-color: #c00000; color: white; } .col-orange { background-color: #ffc000; } .col-yellow { background-color: #ffff00; }
+  .profile { padding: 15px; text-align: center; border-bottom: 1px solid #eee; }
+  .link-text { color: #0070c0; cursor: pointer; text-decoration: underline; margin-top: 5px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo-area">
+        <div class="logo-brains">
+          <div class="brain-shape brain-pink"><span class="question-marks">??</span></div>
+          <div class="brain-shape brain-blue"><span class="question-marks">??</span></div>
+        </div>
+        <div class="logo-mi"><span class="text-m">M</span><span class="text-i">I</span></div>
+      </div>
+      <div class="main-title-area">
+        <div class="platform-name"><span class="name-intelligent">Intelligent</span> <span class="name-marriage">Marriage</span></div>
+      </div>
+      <div style="width:120px;"></div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="tab-btn tab-women" onclick="location.href='/login'">Sign up / Log in for Women</button>
+      <button class="tab-btn tab-men" onclick="location.href='/login'">Sign up / Log in for Men</button>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Country:</label>
+        <select id="filterCountry"><option value="">All Countries</option></select>
+      </div>
+      <div class="filter-group">
+        <label>City:</label>
+        <select id="filterCity"><option value="">All Cities</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Language:</label>
+        <select id="filterLanguage"><option value="">All Languages</option></select>
+      </div>
+    </div>
+
+    <div class="animated-banner">
+      <div class="brain brain-left">🧠</div>
+      <div class="orbit orbit-1"></div><div class="orbit orbit-2"></div>
+      <div class="heart heart-ltr-1">❤</div><div class="heart heart-ltr-2">❤</div><div class="heart heart-ltr-3">❤</div>
+      <div class="heart heart-rtl-1">❤</div><div class="heart heart-rtl-2">❤</div><div class="heart heart-rtl-3">❤</div>
+      <div class="brain brain-right">🧠</div>
+      <div class="banner-text">Common Minds, Connected Hearts.</div>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <div class="col-header col-yellow">Average - 50% to 74%</div>
+        <div class="profile">
+          <div style="font-weight:bold;">Code xxxxxxx - Male</div>
+          <div class="link-text" onclick="location.href='/login'">Review and contact candidates</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="col-header col-orange">Good - 75% to 90%</div>
+        <div class="profile">
+          <div style="font-weight:bold;">Code xxxxxxx - Female</div>
+          <div class="link-text" onclick="location.href='/login'">Review and contact candidates</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="col-header col-red">Excellent - 91% to 100%</div>
+        <div class="profile">
+          <div style="font-weight:bold;">Code xxxxxxx - Male</div>
+          <div class="link-text" onclick="location.href='/login'">Review and contact candidates</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  async function loadFilterOptions() {
+    try {
+      const langRes = await fetch('/api/filters/languages');
+      const langs = await langRes.json();
+      const langSel = document.getElementById('filterLanguage');
+      langs.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; langSel.appendChild(o); });
+
+      const countryRes = await fetch('/api/filters/countries');
+      const countries = await countryRes.json();
+      const countrySel = document.getElementById('filterCountry');
+      countries.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; countrySel.appendChild(o); });
+    } catch(e) { console.log('Filter load error:', e); }
+  }
+  loadFilterOptions();
+</script>
+</body>
+</html>
