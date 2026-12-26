@@ -44,8 +44,7 @@ router.get('/cities', async (req, res) => {
 
         const result = await pool.query(
             `SELECT DISTINCT city FROM users
-             WHERE country = $1 AND city IS NOT NULL AND city != ''
-             AND passport_status = 'approved'
+            AND is_blocked = FALSE
              ORDER BY city ASC`,
             [country]
         );
