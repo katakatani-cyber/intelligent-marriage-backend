@@ -42,12 +42,12 @@ router.get('/cities', async (req, res) => {
         const { country } = req.query;
         if (!country) return res.json([]);
 
-        const result = await pool.query(
-            `SELECT DISTINCT city FROM users
-            AND is_blocked = FALSE
-             ORDER BY city ASC`,
-            [country]
-        );
+       const result = await pool.query(
+    `SELECT DISTINCT city FROM users
+     WHERE country = $1 AND city IS NOT NULL AND city != ''
+     ORDER BY city ASC`,
+    [country]
+);
         res.json(result.rows.map(r => r.city));
     } catch (err) {
         console.error(err);
