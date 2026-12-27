@@ -661,7 +661,7 @@ if(u.passport_status !== 'rejected') actionBtns += '<button class="btn-reject" o
         html += '<td>' + (u.full_name || '') + ' ' + (u.family_name || '') + '</td>';
         html += '<td>' + (u.date_of_birth || '') + '</td>';
         html += '<td>' + u.gender + '</td>';
-        html += '<td><a href="' + u.passport_url + '" target="_blank">View Passport</a></td>';
+        html += '<td><a href="/api/users/passport/' + u.id + '" target="_blank">View Passport</a></td>';
         html += '<td>' + statusBadge + '</td>';
         html += '<td>' + actionBtns + '</td>';
         html += '</tr>';
