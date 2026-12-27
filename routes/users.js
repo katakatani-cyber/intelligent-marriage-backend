@@ -211,5 +211,35 @@ router.post('/upload-photo', authenticateToken, async (req, res) => {
         res.status(500).json({ error: 'Failed to save photo.' });
     }
 });
+// ==========================================
+// 7. GET PASSPORT IMAGE (for Admin verification)
+// ==========================================
+router.get('/passport/:id', async (req, res) => {
+    try {
+        const userId = req.params.id;
+        const result = await pool.query('SELECT passport_url FROM users WHERE id = $1', [userId]);
+        if (result.rows.length === 0 || !result.rows[0].passport_url) {
+            return res.status(404).json({ error: 'Passport not found.' });
+        }
 
+        const url = result.rows[0].passport_url;
+
+        // If it's a data URL (base64 image), decode and send as image
+        if (url.startsWith('data:image/')) {
+            const matches = url.match(/^data:image\/([a-zA-Z]+);base64,(.+)$/);
+            if (matches) {
+                const mime = 'image/' + matches[1];
+                const buffer = Buffer.from(matches[2], 'base64');
+                res.setHeader('Content-Type', mime);
+                return res.send(buffer);
+            }
+        }
+
+        // Otherwise (regular URL), redirect to it
+        res.redirect(url);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to load passport.' });
+    }
+});
 module.exports = router;
