@@ -608,6 +608,25 @@ if(section === 'passports') loadPassports();
             tbody.innerHTML = '<tr><td colspan="13" class="error">Failed to load. There is a hidden character in one of the answers.</td></tr>';
         }
     } // ---------- USERS (Day 10) ----------
+ async function loadRules() {
+    try {
+        const res = await fetch('/api/admin/rules');
+        const data = await res.json();
+        if(data.content) document.getElementById('rules-content').value = data.content;
+    } catch (e) { console.log("Error loading rules"); }
+}
+
+async function saveRules() {
+    const content = document.getElementById('rules-content').value;
+    const response = await fetch('/api/admin/rules', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content })
+    });
+    if(response.ok) {
+        document.getElementById('rules-msg').innerText = "✅ Rules Updated successfully!";
+        setTimeout(() => document.getElementById('rules-msg').innerText = "", 3000);
+    } else { alert("Error saving rules."); }
+}
 async function loadUsers() {
     const res = await fetch('/api/admin-users/users', { headers: { 'x-admin-password': document.getElementById('admin-password').value } });
     if(!res.ok) return;
