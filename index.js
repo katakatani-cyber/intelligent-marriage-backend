@@ -739,7 +739,8 @@ app.get('/api/admin/rules', async (req, res) => {
 
 app.post('/api/admin/rules', async (req, res) => {
     try {
-        const { content } = req.body;
+     let { content } = req.body;
+content = content.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
         const check = await pool.query('SELECT id FROM platform_rules LIMIT 1');
         if(check.rows.length > 0) {
             await pool.query('UPDATE platform_rules SET content = $1, last_updated = CURRENT_TIMESTAMP WHERE id = $2', [content, check.rows[0].id]);
