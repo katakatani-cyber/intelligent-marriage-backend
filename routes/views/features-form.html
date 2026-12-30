@@ -127,7 +127,7 @@
   }
 
   function renderCategory(catId) {
-    if (catId === 8) {
+    if (Number(catId) === 8) {
       document.body.classList.add('love-theme');
       document.getElementById('musicPlayer').style.display = 'block';
       startHearts();
