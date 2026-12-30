@@ -157,7 +157,7 @@
         for (let i = 0; i < 9; i++) {
           const val = opts[i] || '';
           const checked = (savedAnswers[q.id] === i + 1) ? 'checked' : '';
-          html += '<td>' + (val ? '<label class="radio-opt"><input type="radio" name="q_' + q.id + '" value="' + i + '" ' + checked + ' onchange="markAnswer(' + q.id + ',' + i + ',\\'' + val.replace(/'/g,'') + '\\')"> ' + val + '</label>' : '') + '</td>';
+         html += '<td>' + (val ? '<label class="radio-opt"><input type="radio" name="q_' + q.id + '" value="' + i + '" ' + checked + ' onchange="markAnswer(' + q.id + ',' + i + ',\\'' + val.replace(/'/g, '') + '\\')"> ' + val + '</label>' : '') + '</td>';
         }
       }
       html += '</tr>';
