@@ -38,6 +38,7 @@
   .badge-red { background: #f8d7da; color: #721c24; }
   .badge-orange { background: #fff3cd; color: #856404; }
   .photo-circle { width: 90px; height: 90px; border-radius: 50%; background: #ecf0f1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #777; border: 2px dashed #bbb; margin-bottom: 10px; }
+  .photo-preview { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid #1abc9c; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -86,23 +87,26 @@
       <h3 style="margin-top:20px;">Photos</h3>
       <div class="form-row">
         <div class="form-group" style="align-items:center;">
-          <div class="photo-circle">Face Photo</div>
-          <input type="text" id="facePhotoUrl" placeholder="Paste Face Photo URL" onchange="savePhoto('face', this.value)">
+          <div class="photo-circle" id="facePreviewBox">Face Photo</div>
+          <input type="file" id="faceFile" accept="image/*" onchange="uploadPhotoFile(this, 'face')" style="margin-bottom:8px;">
+          <div id="faceStatusMsg" style="font-size:12px;color:#888;"></div>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your face. This will be shown to interested candidates.</p>
         </div>
+
         <div class="form-group" style="align-items:center;">
-          <div class="photo-circle">Body Photo</div>
-          <input type="text" id="bodyPhotoUrl" placeholder="Paste Body Photo URL" onchange="savePhoto('body', this.value)">
+          <div class="photo-circle" id="bodyPreviewBox">Body Photo</div>
+          <input type="file" id="bodyFile" accept="image/*" onchange="uploadPhotoFile(this, 'body')" style="margin-bottom:8px;">
+          <div id="bodyStatusMsg" style="font-size:12px;color:#888;"></div>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your full-body size. This will be shown to interested candidates.</p>
         </div>
+
         <div class="form-group" style="align-items:center;">
-    <div class="photo-circle">Passport</div>
-    <input type="file" id="passportFile" accept="image/*" onchange="uploadPassportFile(this)" style="margin-bottom:8px;">
-    <div id="passportStatusMsg" style="font-size:12px;color:#888;"></div>
-    <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">
-        To verify your real name, date of birth, and gender, please upload a clear copy of your passport. Your datasheet will be hidden from buyers until Admin approves it.
-    </p>
-</div>
+          <div class="photo-circle" id="passportPreviewBox">Passport</div>
+          <input type="file" id="passportFile" accept="image/*" onchange="uploadPhotoFile(this, 'passport')" style="margin-bottom:8px;">
+          <div id="passportStatusMsg" style="font-size:12px;color:#888;"></div>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">To verify your real name, date of birth, and gender, please upload a clear copy of your passport. Your datasheet will be hidden from buyers until Admin approves it.</p>
+        </div>
       </div>
-      <div id="photoMsg" class="badge badge-green hidden">Photo updated</div>
     </div>
 
     <!-- ITEM 2: FEATURES FORM -->
@@ -163,7 +167,7 @@
     <div id="item7" class="card hidden">
       <h3>7. Datasheet / Feature-form Editing Timelines</h3>
 
-      <h4>Biannual Edits (every 6 months)</h4>
+      <h4>Biannual Edits (twice a year)</h4>
       <p>You may edit your answers during the first 30 days of each 6-month window:</p>
       <table>
         <thead><tr><th>Window</th><th>Period</th><th>Edit Allowed Until</th><th>Status</th></tr></thead>
@@ -227,11 +231,17 @@
     document.getElementById('profileGender').value = data.gender || '';
     document.getElementById('profileCountry').value = data.country || '';
     document.getElementById('profileCity').value = data.city || '';
-    if (data.face_photo_url) document.getElementById('facePhotoUrl').value = data.face_photo_url;
-    if (data.body_photo_url) document.getElementById('bodyPhotoUrl').value = data.body_photo_url;
-    if (data.passport_url) document.getElementById('passportUrl').value = data.passport_url;
 
-    // Lock notice in Item 2
+    if (data.face_photo_url) {
+      document.getElementById('facePreviewBox').outerHTML = '<img src="' + data.face_photo_url + '" class="photo-preview" id="facePreviewBox">';
+    }
+    if (data.body_photo_url) {
+      document.getElementById('bodyPreviewBox').outerHTML = '<img src="' + data.body_photo_url + '" class="photo-preview" id="bodyPreviewBox">';
+    }
+    if (data.passport_url) {
+      document.getElementById('passportPreviewBox').outerHTML = '<img src="' + data.passport_url + '" class="photo-preview" id="passportPreviewBox">';
+    }
+
     if (data.datasheet_locked) {
       document.getElementById('formLockNotice').classList.remove('hidden');
     } else {
@@ -239,15 +249,43 @@
     }
   }
 
-  async function savePhoto(type, url) {
-    const res = await fetch('/api/users/upload-photo', {
-      method: 'POST', headers, body: JSON.stringify({ photo_type: type, photo_url: url })
-    });
-    if (res.ok) {
-      const msg = document.getElementById('photoMsg');
-      msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 2500);
+  async function uploadPhotoFile(input, type) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const statusEl = document.getElementById(type + 'StatusMsg');
+    statusEl.innerText = 'Uploading ' + type + ' photo...';
+    statusEl.style.color = '#888';
+
+    // Check file size (max ~2MB for base64 in DB)
+    if (file.size > 2 * 1024 * 1024) {
+      statusEl.innerText = '❌ File too large. Please choose an image under 2 MB.';
+      statusEl.style.color = '#e74c3c';
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const dataUrl = e.target.result;
+      const res = await fetch('/api/users/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ photo_type: type, photo_url: dataUrl })
+      });
+      if (res.ok) {
+        statusEl.innerText = '✅ ' + type.charAt(0).toUpperCase() + type.slice(1) + ' photo uploaded.';
+        statusEl.style.color = '#2ecc71';
+        // Update preview
+        const box = document.getElementById(type + 'PreviewBox');
+        if (box) {
+          box.outerHTML = '<img src="' + dataUrl + '" class="photo-preview" id="' + type + 'PreviewBox">';
+        }
+      } else {
+        statusEl.innerText = '❌ Upload failed. Try a smaller image.';
+        statusEl.style.color = '#e74c3c';
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   function openFeatureForm() {
@@ -349,29 +387,7 @@
   loadMessages();
   loadPurchases();
   loadWhoBought();
-  loadEditRequests();   async function uploadPassportFile(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const statusEl = document.getElementById('passportStatusMsg');
-    statusEl.innerText = 'Uploading passport...';
-    const reader = new FileReader();
-    reader.onload = async function(e) {
-      const dataUrl = e.target.result;
-      const res = await fetch('/api/users/upload-photo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ photo_type: 'passport', photo_url: dataUrl })
-      });
-      if (res.ok) {
-        statusEl.innerText = '✅ Passport uploaded. Waiting for Admin approval.';
-        statusEl.style.color = '#2ecc71';
-      } else {
-        statusEl.innerText = '❌ Upload failed. Try a smaller image.';
-        statusEl.style.color = '#e74c3c';
-      }
-    };
-    reader.readAsDataURL(file);
-  }
+  loadEditRequests();
 </script>
 </body>
 </html>
