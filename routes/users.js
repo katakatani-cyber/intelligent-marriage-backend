@@ -204,7 +204,11 @@ router.post('/upload-photo', authenticateToken, async (req, res) => {
         };
         const column = columnMap[photo_type];
 
-        await pool.query(`UPDATE users SET ${column} = $1 WHERE id = $2`, [photo_url, req.user.id]);
+      if (photo_type === 'face' || photo_type === 'body') {
+    await pool.query(`UPDATE users SET ${column} = $1, photos_updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [photo_url, req.user.id]);
+} else {
+    await pool.query(`UPDATE users SET ${column} = $1 WHERE id = $2`, [photo_url, req.user.id]);
+}
         res.json({ message: `${photo_type} photo updated.` });
     } catch (err) {
         console.error(err.message);
