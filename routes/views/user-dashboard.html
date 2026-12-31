@@ -39,6 +39,21 @@
   .badge-orange { background: #fff3cd; color: #856404; }
   .photo-circle { width: 90px; height: 90px; border-radius: 50%; background: #ecf0f1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #777; border: 2px dashed #bbb; margin-bottom: 10px; }
   .photo-preview { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid #1abc9c; margin-bottom: 10px; }
+
+  .photo-age-warning {
+    background: #fff3cd; color: #856404; border: 1px solid #ffeeba;
+    padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; font-size: 13px;
+  }
+
+  .rules-gate-box {
+    background: #fdf2e9; border: 2px solid #fce4d6; padding: 20px; border-radius: 8px;
+  }
+  .rules-gate-box h4 { margin-top: 0; color: #c2185b; }
+  .rules-scroll {
+    max-height: 220px; overflow-y: auto; background: #fff;
+    border: 1px solid #e0e0e0; padding: 12px; font-size: 13px;
+    line-height: 1.5; border-radius: 4px; white-space: pre-wrap;
+  }
 </style>
 </head>
 <body>
@@ -65,6 +80,9 @@
     <!-- ITEM 1: PROFILE & PHOTOS -->
     <div id="item1" class="card">
       <h3>1. Virtual Identity & Residency</h3>
+
+      <div id="photoAgeWarning" class="photo-age-warning hidden"></div>
+
       <div class="form-row">
         <div class="form-group">
           <label>Virtual ID:</label>
@@ -90,30 +108,48 @@
           <div class="photo-circle" id="facePreviewBox">Face Photo</div>
           <input type="file" id="faceFile" accept="image/*" onchange="uploadPhotoFile(this, 'face')" style="margin-bottom:8px;">
           <div id="faceStatusMsg" style="font-size:12px;color:#888;"></div>
-          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your face. This will be shown to interested candidates.</p>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your face. Must be recent (within the last 6 months).</p>
         </div>
 
         <div class="form-group" style="align-items:center;">
           <div class="photo-circle" id="bodyPreviewBox">Body Photo</div>
           <input type="file" id="bodyFile" accept="image/*" onchange="uploadPhotoFile(this, 'body')" style="margin-bottom:8px;">
           <div id="bodyStatusMsg" style="font-size:12px;color:#888;"></div>
-          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your full-body size. This will be shown to interested candidates.</p>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">Upload a clear photo of your full-body size. Must be recent (within the last 6 months).</p>
         </div>
 
         <div class="form-group" style="align-items:center;">
           <div class="photo-circle" id="passportPreviewBox">Passport</div>
           <input type="file" id="passportFile" accept="image/*" onchange="uploadPhotoFile(this, 'passport')" style="margin-bottom:8px;">
           <div id="passportStatusMsg" style="font-size:12px;color:#888;"></div>
-          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">To verify your real name, date of birth, and gender, please upload a clear copy of your passport. Your datasheet will be hidden from buyers until Admin approves it.</p>
+          <p style="font-size:11px; color:#666; text-align:center; max-width:220px;">To verify your real name, date of birth, and gender, please upload a clear copy of your passport.</p>
         </div>
       </div>
     </div>
 
-    <!-- ITEM 2: FEATURES FORM -->
+    <!-- ITEM 2: FEATURES FORM with RULES GATE -->
     <div id="item2" class="card hidden">
       <h3>2. Features Form (Datasheet)</h3>
-      <p>Fill out all 15 categories (or 20 when available). Your answers are the core of matching.</p>
-      <button class="btn-green" onclick="openFeatureForm()">Open Features Form</button>
+
+      <!-- RULES GATE (shown first) -->
+      <div id="rulesGateBox" class="rules-gate-box">
+        <h4>⚖️ Rules &amp; Regulations — Read &amp; Agree</h4>
+        <div class="rules-scroll" id="rulesGateText">Loading rules...</div>
+        <div style="margin-top:12px;">
+          <label style="cursor:pointer;">
+            <input type="checkbox" id="rulesAgreeCheck">
+            &nbsp; I agree &amp; will follow all the regulations.
+          </label>
+        </div>
+        <button class="btn-green" style="margin-top:10px;" onclick="agreeRulesAndOpen()">Agree &amp; Open Features Form</button>
+        <div id="rulesGateMsg" class="badge badge-green hidden" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="featuresFormLauncher" class="hidden">
+        <p>You have agreed to the rules. You may now open and fill out the Features Form.</p>
+        <button class="btn-green" onclick="openFeatureForm()">Open Features Form</button>
+      </div>
+
       <div id="formLockNotice" class="blink-red hidden">⚠️ Your datasheet is currently LOCKED. Please agree to the latest Admin updates in the Messages Box to unlock it.</div>
     </div>
 
@@ -166,7 +202,6 @@
     <!-- ITEM 7: EDIT TIMELINES -->
     <div id="item7" class="card hidden">
       <h3>7. Datasheet / Feature-form Editing Timelines</h3>
-
       <h4>Biannual Edits (twice a year)</h4>
       <p>You may edit your answers during the first 30 days of each 6-month window:</p>
       <table>
@@ -180,19 +215,10 @@
       <h4 style="margin-top:25px;">Urgent Edit Request (anytime)</h4>
       <p>For urgent reasons (surgery, major life change, etc.) you may request Admin approval to edit a specific question immediately.</p>
       <div class="form-row">
-        <div class="form-group">
-          <label>Category ID:</label>
-          <input type="number" id="urgentCat" placeholder="e.g. 1">
-        </div>
-        <div class="form-group">
-          <label>Question ID:</label>
-          <input type="number" id="urgentQ" placeholder="e.g. 21">
-        </div>
+        <div class="form-group"><label>Category ID:</label><input type="number" id="urgentCat" placeholder="e.g. 1"></div>
+        <div class="form-group"><label>Question ID:</label><input type="number" id="urgentQ" placeholder="e.g. 21"></div>
       </div>
-      <div class="form-group">
-        <label>Reason (few lines to convince Admin):</label>
-        <textarea id="urgentReason" rows="3" placeholder="Explain briefly..."></textarea>
-      </div>
+      <div class="form-group"><label>Reason (few lines to convince Admin):</label><textarea id="urgentReason" rows="3"></textarea></div>
       <button class="btn-orange" style="margin-top:10px;" onclick="submitUrgentEdit()">Send Urgent Edit Request</button>
       <div id="urgentMsg" class="badge badge-green hidden">Request sent to Admin</div>
 
@@ -207,7 +233,6 @@
 </div>
 
 <script>
-  const API = '';
   const token = localStorage.getItem('token') || '';
   const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
 
@@ -219,6 +244,12 @@
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById(target).classList.remove('hidden');
+  }
+
+  function sixMonthsAgo() {
+    const d = new Date();
+    d.setMonth(d.getMonth() - 6);
+    return d;
   }
 
   async function loadProfile() {
@@ -242,6 +273,17 @@
       document.getElementById('passportPreviewBox').outerHTML = '<img src="' + data.passport_url + '" class="photo-preview" id="passportPreviewBox">';
     }
 
+    // Photo age check (6 months)
+    const warn = document.getElementById('photoAgeWarning');
+    const updated = data.photos_updated_at ? new Date(data.photos_updated_at) : null;
+    const tooOld = !updated || updated < sixMonthsAgo();
+    if (tooOld) {
+      warn.classList.remove('hidden');
+      warn.innerText = '⚠️ Your face/body photos are older than 6 months (or not uploaded yet). Please upload recent photos.';
+    } else {
+      warn.classList.add('hidden');
+    }
+
     if (data.datasheet_locked) {
       document.getElementById('formLockNotice').classList.remove('hidden');
     } else {
@@ -252,12 +294,10 @@
   async function uploadPhotoFile(input, type) {
     const file = input.files[0];
     if (!file) return;
-
     const statusEl = document.getElementById(type + 'StatusMsg');
     statusEl.innerText = 'Uploading ' + type + ' photo...';
     statusEl.style.color = '#888';
 
-    // Check file size (max ~2MB for base64 in DB)
     if (file.size > 2 * 1024 * 1024) {
       statusEl.innerText = '❌ File too large. Please choose an image under 2 MB.';
       statusEl.style.color = '#e74c3c';
@@ -275,11 +315,8 @@
       if (res.ok) {
         statusEl.innerText = '✅ ' + type.charAt(0).toUpperCase() + type.slice(1) + ' photo uploaded.';
         statusEl.style.color = '#2ecc71';
-        // Update preview
         const box = document.getElementById(type + 'PreviewBox');
-        if (box) {
-          box.outerHTML = '<img src="' + dataUrl + '" class="photo-preview" id="' + type + 'PreviewBox">';
-        }
+        if (box) box.outerHTML = '<img src="' + dataUrl + '" class="photo-preview" id="' + type + 'PreviewBox">';
       } else {
         statusEl.innerText = '❌ Upload failed. Try a smaller image.';
         statusEl.style.color = '#e74c3c';
@@ -288,8 +325,47 @@
     reader.readAsDataURL(file);
   }
 
+  // --- Rules Gate ---
+  async function loadRulesGate() {
+    try {
+      const res = await fetch('/api/admin/rules');
+      const data = await res.json();
+      const text = (data.content || 'No rules loaded.').replace(/\\n/g, '\n');
+      document.getElementById('rulesGateText').innerText = text;
+    } catch(e) {
+      document.getElementById('rulesGateText').innerText = 'Error loading rules.';
+    }
+  }
+
+  function agreeRulesAndOpen() {
+    if (!document.getElementById('rulesAgreeCheck').checked) {
+      alert('Please read and tick the agreement checkbox first.');
+      return;
+    }
+    // Save agreement in localStorage (simple, no backend call needed for now)
+    localStorage.setItem('rules_agreed', 'true');
+    document.getElementById('rulesGateBox').classList.add('hidden');
+    document.getElementById('featuresFormLauncher').classList.remove('hidden');
+  }
+
   function openFeatureForm() {
+    if (!localStorage.getItem('rules_agreed')) {
+      alert('You must read and agree to the rules first.');
+      return;
+    }
     window.location.href = '/features-form';
+  }
+
+  function initRulesGate() {
+    const agreed = localStorage.getItem('rules_agreed') === 'true';
+    if (agreed) {
+      document.getElementById('rulesGateBox').classList.add('hidden');
+      document.getElementById('featuresFormLauncher').classList.remove('hidden');
+    } else {
+      document.getElementById('rulesGateBox').classList.remove('hidden');
+      document.getElementById('featuresFormLauncher').classList.add('hidden');
+      loadRulesGate();
+    }
   }
 
   async function loadMessages() {
@@ -316,10 +392,7 @@
 
   async function agreeMessage(messageId) {
     const res = await fetch('/api/users/messages/' + messageId + '/agree', { method: 'POST', headers });
-    if (res.ok) {
-      loadMessages();
-      loadProfile();
-    }
+    if (res.ok) { loadMessages(); loadProfile(); }
   }
 
   async function loadPurchases() {
@@ -384,6 +457,7 @@
 
   // Load on start
   loadProfile();
+  initRulesGate();
   loadMessages();
   loadPurchases();
   loadWhoBought();
