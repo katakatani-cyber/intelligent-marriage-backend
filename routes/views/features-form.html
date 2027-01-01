@@ -49,9 +49,9 @@
     thead tr { display: none; }
     tr { border: 1px solid #ccc; margin-bottom: 15px; padding: 10px; border-radius: 6px; background: #fff; }
     td { border: none; padding: 4px 0; text-align: left; }
-    td:before { content: attr(data-label); font-weight: bold; color: #555; display: inline-block; min-width: 80px; }
     td.q-num { font-weight: bold; color: #2c3e50; font-size: 15px; }
     td.subject { font-weight: bold; color: #2c3e50; font-size: 15px; border-bottom: 2px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
+    td.subject:before { content: "Q" attr(data-label) ": "; }
     .radio-opt { font-size: 14px; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
     .radio-opt input { margin-right: 8px; }
     .cat-tabs { padding: 10px 5px; }
@@ -102,12 +102,14 @@
   let categoryNames = {};
   let savedAnswers = {};
   let currentCategory = 1;
+  let userGender = '';
   const pendingAnswers = {};
 
   async function loadProfile() {
     const res = await fetch('/api/users/profile', { headers });
     if (!res.ok) return;
     const data = await res.json();
+    userGender = data.gender || '';
     document.getElementById('virtualCode').innerText = data.virtual_code || 'XXXX XXXX XX';
     document.getElementById('userGender').innerText = data.gender === 'male' ? 'Man' : 'Woman';
     document.getElementById('userCountry').innerText = data.country || '';
@@ -148,6 +150,13 @@
     });
   }
 
+  function genderOnlyNote(q) {
+    // Show the correct title based on the question target
+    if (q.gender_target === 'Men Only') return 'This question is only for men.';
+    if (q.gender_target === 'Women Only') return 'This question is only for women.';
+    return 'This question is not available.';
+  }
+
   function renderCategory(catId) {
     if (Number(catId) === 8) {
       document.body.classList.add('love-theme');
@@ -171,17 +180,17 @@
     qs.forEach(q => {
       const opts = (q.answers || '').split(',').map(s => s.trim());
       html += '<tr class="' + (q.visible ? '' : 'disabled-row') + '">';
-      html += '<td data-label="Q-N." class="q-num">' + (q.question_num || '') + '</td>';
-      html += '<td data-label="Subject" class="subject">' + q.subject + '</td>';
+      html += '<td data-label="' + (q.question_num || '') + '" class="q-num">' + (q.question_num || '') + '</td>';
+      html += '<td data-label="' + (q.question_num || '') + '" class="subject">' + q.subject + '</td>';
       if (!q.visible) {
-        html += '<td colspan="9" class="disabled-note">This question is only for the other gender.</td>';
+        html += '<td colspan="9" class="disabled-note">' + genderOnlyNote(q) + '</td>';
       } else {
         for (let i = 0; i < 9; i++) {
           const val = opts[i] || '';
-          if (!val) { html += '<td data-label="A-' + (i+1) + '"></td>'; continue; }
+          if (!val) { html += '<td></td>'; continue; }
           const checked = (savedAnswers[q.id] === i + 1) ? 'checked' : '';
           const safeVal = val.replace(/'/g, '');
-          html += '<td data-label="A-' + (i+1) + '"><label class="radio-opt"><input type="radio" name="q_' + q.id + '" value="' + i + '" ' + checked + ' onchange="markAnswer(' + q.id + ',' + i + ',\'' + safeVal + '\')"> ' + val + '</label></td>';
+          html += '<td><label class="radio-opt"><input type="radio" name="q_' + q.id + '" value="' + i + '" ' + checked + ' onchange="markAnswer(' + q.id + ',' + i + ',\'' + safeVal + '\')"> ' + val + '</label></td>';
         }
       }
       html += '</tr>';
