@@ -1,4 +1,4 @@
-// routes/users.js — Day 2: Signup, Login, Profile
+// routes/users.js — Users: Signup, Login, Profile, Upload photo, Agree rules
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -24,12 +24,10 @@ router.post('/register', async (req, res) => {
             country, city, language, mobile, whatsapp
         } = req.body;
 
-        // Validate required fields
         if (!email || !password || !gender) {
             return res.status(400).json({ error: 'Email, password, and gender are required.' });
         }
 
-        // Gender must be man or woman (strict rule)
         if (gender !== 'male' && gender !== 'female') {
             return res.status(400).json({ error: 'Gender must be male or female.' });
         }
@@ -43,7 +41,7 @@ router.post('/register', async (req, res) => {
             }
         }
 
-        // Check if email already exists
+        // Check email
         const emailCheck = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
         if (emailCheck.rows.length > 0) {
             return res.status(400).json({ error: 'Email already registered.' });
@@ -53,7 +51,7 @@ router.post('/register', async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // Generate unique virtual code
+        // Unique virtual code
         let virtualCode;
         let isUnique = false;
         while (!isUnique) {
@@ -62,13 +60,13 @@ router.post('/register', async (req, res) => {
             if (check.rows.length === 0) isUnique = true;
         }
 
-        // Insert user
+        // Insert user (date_of_birth may be null)
         const newUser = await pool.query(
             `INSERT INTO users 
-            (email, password, gender, full_name, family_name, date_of_birth, country, city, virtual_code, mobile, whatsapp, is_age_verified)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            (email, password, gender, full_name, family_name, date_of_birth, country, city, virtual_code, mobile, whatsapp, language, is_age_verified)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             RETURNING id, email, gender, virtual_code, full_name, family_name`,
-            [email, hashedPassword, gender, full_name, family_name, date_of_birth, country, city, virtualCode, mobile, whatsapp, true]
+            [email, hashedPassword, gender, full_name, family_name, date_of_birth || null, country, city, virtualCode, mobile, whatsapp, language || null, true]
         );
 
         res.status(201).json({
@@ -96,7 +94,6 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ error: 'Invalid credentials.' });
         }
 
-        // Check if blocked
         if (user.rows[0].is_blocked) {
             return res.status(403).json({ error: 'Your account is blocked. Contact admin.' });
         }
@@ -155,8 +152,8 @@ router.get('/profile', authenticateToken, async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT id, email, gender, virtual_code, full_name, family_name, date_of_birth, 
-                    country, city, mobile, whatsapp, face_photo_url, body_photo_url, passport_url, 
-                    is_blocked, datasheet_locked, created_at
+                    country, city, language, mobile, whatsapp, face_photo_url, body_photo_url, passport_url,
+                    is_blocked, datasheet_locked, rules_agreed, photos_updated_at, created_at
              FROM users WHERE id = $1`,
             [req.user.id]
         );
@@ -174,11 +171,11 @@ router.get('/profile', authenticateToken, async (req, res) => {
 router.put('/profile', authenticateToken, async (req, res) => {
     try {
         const { full_name, family_name, country, city, mobile, whatsapp, language } = req.body;
-       await pool.query(
-    `UPDATE users SET full_name=$1, family_name=$2, country=$3, city=$4, mobile=$5, whatsapp=$6, language=$7 
-     WHERE id=$8`,
-    [full_name, family_name, country, city, mobile, whatsapp, req.body.language || null, req.user.id]
-);
+        await pool.query(
+            `UPDATE users SET full_name=$1, family_name=$2, country=$3, city=$4, mobile=$5, whatsapp=$6, language=$7 
+             WHERE id=$8`,
+            [full_name, family_name, country, city, mobile, whatsapp, language || null, req.user.id]
+        );
         res.json({ message: 'Profile updated.' });
     } catch (err) {
         console.error(err.message);
@@ -192,7 +189,6 @@ router.put('/profile', authenticateToken, async (req, res) => {
 router.post('/upload-photo', authenticateToken, async (req, res) => {
     try {
         const { photo_type, photo_url } = req.body;
-        // photo_type: 'passport' | 'face' | 'body'
         if (!['passport', 'face', 'body'].includes(photo_type)) {
             return res.status(400).json({ error: 'Invalid photo type.' });
         }
@@ -204,17 +200,18 @@ router.post('/upload-photo', authenticateToken, async (req, res) => {
         };
         const column = columnMap[photo_type];
 
-      if (photo_type === 'face' || photo_type === 'body') {
-    await pool.query(`UPDATE users SET ${column} = $1, photos_updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [photo_url, req.user.id]);
-} else {
-    await pool.query(`UPDATE users SET ${column} = $1 WHERE id = $2`, [photo_url, req.user.id]);
-}
+        if (photo_type === 'face' || photo_type === 'body') {
+            await pool.query(`UPDATE users SET ${column} = $1, photos_updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [photo_url, req.user.id]);
+        } else {
+            await pool.query(`UPDATE users SET ${column} = $1 WHERE id = $2`, [photo_url, req.user.id]);
+        }
         res.json({ message: `${photo_type} photo updated.` });
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ error: 'Failed to save photo.' });
     }
 });
+
 // ==========================================
 // 7. GET PASSPORT IMAGE (for Admin verification)
 // ==========================================
@@ -228,7 +225,6 @@ router.get('/passport/:id', async (req, res) => {
 
         const url = result.rows[0].passport_url;
 
-        // If it's a data URL (base64 image), decode and send as image
         if (url.startsWith('data:image/')) {
             const matches = url.match(/^data:image\/([a-zA-Z]+);base64,(.+)$/);
             if (matches) {
@@ -239,11 +235,24 @@ router.get('/passport/:id', async (req, res) => {
             }
         }
 
-        // Otherwise (regular URL), redirect to it
         res.redirect(url);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load passport.' });
     }
 });
+
+// ==========================================
+// 8. AGREE TO RULES (save agreement for this user)
+// ==========================================
+router.post('/agree-rules', authenticateToken, async (req, res) => {
+    try {
+        await pool.query('UPDATE users SET rules_agreed = TRUE WHERE id = $1', [req.user.id]);
+        res.json({ message: 'Rules agreement saved.', rules_agreed: true });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: 'Failed to save rules agreement.' });
+    }
+});
+
 module.exports = router;
