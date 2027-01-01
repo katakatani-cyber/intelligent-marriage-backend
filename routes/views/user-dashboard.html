@@ -314,7 +314,7 @@
       });
       if (res.ok) {
         statusEl.innerText = '✅ ' + type.charAt(0).toUpperCase() + type.slice(1) + ' photo uploaded.';
-        statusEl.style.color = '#2ecc71';
+        statusEl.style.color = '#2ecc71'; loadProfile();
         const box = document.getElementById(type + 'PreviewBox');
         if (box) box.outerHTML = '<img src="' + dataUrl + '" class="photo-preview" id="' + type + 'PreviewBox">';
       } else {
